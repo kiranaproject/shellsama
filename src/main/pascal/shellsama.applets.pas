@@ -1885,22 +1885,34 @@ end;
 
 procedure TShellSessionApplet.HandleSuspend(Sender: TFtMenuItem);
 begin
-  ExecShellCmdAsync('systemctl suspend');
+  if FileExists('/usr/bin/exitsama') then
+    ExecShellCmdAsync('/usr/bin/exitsama --suspend')
+  else
+    ExecShellCmdAsync('systemctl suspend');
 end;
 
 procedure TShellSessionApplet.HandleLogOut(Sender: TFtMenuItem);
 begin
-  ExecShellCmdAsync('sessionsama --logout || loginctl terminate-user $USER || pkill -u $USER');
+  if FileExists('/usr/bin/exitsama') then
+    ExecShellCmdAsync('/usr/bin/exitsama --logout')
+  else
+    ExecShellCmdAsync('sessionsama --logout || loginctl terminate-user $USER || pkill -u $USER');
 end;
 
 procedure TShellSessionApplet.HandleRestart(Sender: TFtMenuItem);
 begin
-  ExecShellCmdAsync('systemctl reboot');
+  if FileExists('/usr/bin/exitsama') then
+    ExecShellCmdAsync('/usr/bin/exitsama --reboot')
+  else
+    ExecShellCmdAsync('systemctl reboot');
 end;
 
 procedure TShellSessionApplet.HandleShutDown(Sender: TFtMenuItem);
 begin
-  ExecShellCmdAsync('systemctl poweroff');
+  if FileExists('/usr/bin/exitsama') then
+    ExecShellCmdAsync('/usr/bin/exitsama --shutdown')
+  else
+    ExecShellCmdAsync('systemctl poweroff');
 end;
 
 // =============================================================================
