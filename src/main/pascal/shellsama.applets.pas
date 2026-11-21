@@ -932,9 +932,10 @@ begin
     c := SVG_ICON_COLOR_LIGHT;
 
   Result :=
-    '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<rect x="2" y="7" width="14" height="12" rx="2"/>' +
-    '<path d="M8 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M 5 8 H 3.5 C 2.7 8 2 8.7 2 9.5 V 14.5 C 2 15.3 2.7 16 3.5 16 H 5"/>' +
+    '<rect x="7" y="6" width="10" height="12" rx="1.5"/>' +
+    '<path d="M 19 8 H 20.5 C 21.3 8 22 8.7 22 9.5 V 14.5 C 22 15.3 21.3 16 20.5 16 H 19"/>' +
     '</svg>';
 end;
 
