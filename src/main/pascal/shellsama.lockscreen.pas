@@ -963,7 +963,7 @@ begin
       Exit;
 
     SetState(lssAuth);
-    if (AKey >= 32) and (AKey <= 126) and Assigned(FPasswordEntry) then
+    if (AKey > 32) and (AKey <= 126) and Assigned(FPasswordEntry) then
     begin
       FPasswordEntry.Text := Chr(AKey);
       FPasswordEntry.SetFocus();
