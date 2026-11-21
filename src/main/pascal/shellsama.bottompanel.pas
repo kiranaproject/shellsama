@@ -92,6 +92,9 @@ type
     FAtomWMClass              : Cardinal;
     FAtomNetWmPid             : Cardinal;
     FAtomNetWmIconGeometry    : Cardinal;
+    FAtomNetCurrentDesktop    : Cardinal;
+    FAtomNetWmDesktop         : Cardinal;
+    FCurrentDesktop           : Cardinal;
 
     // Window icon cache
     FWindowIconCache          : array of TWindowIconItem;
@@ -107,6 +110,8 @@ type
     procedure LayoutButtons(); virtual;
     function QueryClientList(): TWindowIdArray;
     function QueryActiveWindow(): Cardinal;
+    function QueryCurrentDesktop(): Cardinal;
+    function QueryWindowDesktop(AWin: Cardinal): Cardinal;
     function QueryWindowTitle(AWin: Cardinal): string;
     function QueryWindowPid(AWin: Cardinal): Cardinal;
     // WM_CLASS for a window, as (instance, class). Empty strings when absent. Used to
@@ -550,6 +555,8 @@ begin
   FAtomWMClass               := InternAtom(FConn, 'WM_CLASS');
   FAtomNetWmPid              := InternAtom(FConn, '_NET_WM_PID');
   FAtomNetWmIconGeometry     := InternAtom(FConn, '_NET_WM_ICON_GEOMETRY');
+  FAtomNetCurrentDesktop     := InternAtom(FConn, '_NET_CURRENT_DESKTOP');
+  FAtomNetWmDesktop          := InternAtom(FConn, '_NET_WM_DESKTOP');
 end;
 
 function TShellTaskSurface.TopInset(): Integer;
@@ -792,6 +799,46 @@ begin
   try
     if xcb_get_property_value_length(reply) >= SizeOf(xcb_window_t) then
       Result := Pxcb_window_t(xcb_get_property_value(reply))^;
+  finally
+    c_free(reply);
+  end;
+end;
+
+function TShellTaskSurface.QueryCurrentDesktop(): Cardinal;
+var
+  cookie: xcb_get_property_cookie_t;
+  reply: Pxcb_get_property_reply_t;
+begin
+  Result := 0;
+  if (FConn = nil) or (FRootWindow = 0) or (FAtomNetCurrentDesktop = 0) then Exit;
+
+  cookie := xcb_get_property(FConn, 0, FRootWindow, FAtomNetCurrentDesktop, XCB_ATOM_CARDINAL, 0, 1);
+  reply := xcb_get_property_reply(FConn, cookie, nil);
+  if reply = nil then Exit;
+
+  try
+    if xcb_get_property_value_length(reply) >= SizeOf(Cardinal) then
+      Result := PCardinal(xcb_get_property_value(reply))^;
+  finally
+    c_free(reply);
+  end;
+end;
+
+function TShellTaskSurface.QueryWindowDesktop(AWin: Cardinal): Cardinal;
+var
+  cookie: xcb_get_property_cookie_t;
+  reply: Pxcb_get_property_reply_t;
+begin
+  Result := $FFFFFFFF;
+  if (FConn = nil) or (AWin = 0) or (FAtomNetWmDesktop = 0) then Exit;
+
+  cookie := xcb_get_property(FConn, 0, AWin, FAtomNetWmDesktop, XCB_ATOM_CARDINAL, 0, 1);
+  reply := xcb_get_property_reply(FConn, cookie, nil);
+  if reply = nil then Exit;
+
+  try
+    if xcb_get_property_value_length(reply) >= SizeOf(Cardinal) then
+      Result := PCardinal(xcb_get_property_value(reply))^;
   finally
     c_free(reply);
   end;
@@ -1164,6 +1211,7 @@ var
   reply: Pxcb_get_property_reply_t;
   atoms: Pxcb_atom_t;
   count, i: Integer;
+  winDesk: Cardinal;
 begin
   if (FConn = nil) or (AWin = 0) then Exit(False);
 
@@ -1228,6 +1276,14 @@ begin
       end;
       c_free(reply);
     end;
+  end;
+
+  // 5. Filter windows on different virtual desktops
+  if FAtomNetWmDesktop <> 0 then
+  begin
+    winDesk := QueryWindowDesktop(AWin);
+    if (winDesk <> $FFFFFFFF) and (winDesk <> FCurrentDesktop) then
+      Exit(False);
   end;
 
   Result := True;
@@ -1529,8 +1585,9 @@ var
   wins: array of Cardinal;
   i: Integer;
 begin
+  FCurrentDesktop := QueryCurrentDesktop();
   wins := QueryClientList();
-  Result := '';
+  Result := 'D:' + IntToStr(FCurrentDesktop) + ';';
   for i := 0 to High(wins) do
   begin
     if not ShouldShowTask(wins[i]) then Continue;

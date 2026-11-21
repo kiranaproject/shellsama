@@ -151,6 +151,12 @@ begin
   AssertNotNull('Session applet button must be created', FPanel.SessionApplet.Button);
   AssertTrue('Session applet button must be flat (borderless when idle)', FPanel.SessionApplet.Button.Flat);
 
+  // 11. Workspace applet (Task View button)
+  AssertNotNull('Workspace applet must be created', FPanel.WorkspaceApplet);
+  AssertNotNull('Workspace applet button must be created', FPanel.WorkspaceApplet.Button);
+  AssertTrue('Workspace applet button must be flat (borderless when idle)', FPanel.WorkspaceApplet.Button.Flat);
+  AssertEquals('Workspace applet button X position', 90, FPanel.WorkspaceApplet.Button.X);
+
   // Verify left-to-right ordering of right-docked elements
   AssertTrue('ShowDesktop rightmost', FPanel.ShowDesktopWidget.X > FPanel.SessionApplet.Button.X);
   AssertTrue('Session right of Clock', FPanel.SessionApplet.Button.X > FPanel.ClockApplet.Button.X);

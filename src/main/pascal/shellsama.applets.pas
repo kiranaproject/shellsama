@@ -7,7 +7,8 @@ unit ShellSama.Applets;
 interface
 
 uses
-  Classes, SysUtils, Math, Process, DateUtils, StrUtils,
+  Classes, SysUtils, Math, Process, DateUtils, StrUtils, ctypes,
+  Floria.XCB,
   ftpas.api, ftpas.types, ftpas, ftpas.controls, ftpas.menus,
   ftpas.canvas, ftpas.creative, ftpas.font,
   ShellSama.Settings;
@@ -531,6 +532,70 @@ type
     property OnDismiss: TNotifyEvent read FOnDismiss write FOnDismiss;
   end;
 
+  TDesktopWindowRect = record
+    X, Y, W, H: Integer;
+    Desktop: Integer;
+  end;
+
+  { TShellWorkspaceApplet — Virtual Desktops / Task View Applet & Previews Popup }
+  TShellWorkspaceApplet = class
+  private
+    FPanelWindow     : TFtWindow;
+    FButton          : TFtButton;
+    FPopupWindow     : TFtWindow;
+    FPlate           : TFtDrawingArea;
+    FCurDesktop      : Integer;
+    FDesktopCount    : Integer;
+    FHoveredDesktop  : Integer;
+    FMouseDownDesktop: Integer;
+    FConn            : Pxcb_connection_t;
+    FScreen          : Pxcb_screen_t;
+    FRootWindow      : Cardinal;
+    FScreenWidth     : Integer;
+    FScreenHeight    : Integer;
+    FAtomNetCurrentDesktop: Cardinal;
+    FAtomNetNumberOfDesktops: Cardinal;
+    FAtomNetClientList    : Cardinal;
+    FAtomNetWmDesktop     : Cardinal;
+    FOnDismiss       : TNotifyEvent;
+    FWindowRects     : array of TDesktopWindowRect;
+
+    procedure HandleButtonClick(Sender: TFtButton);
+    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+    procedure HandlePlateMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
+    procedure HandlePlateMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+    procedure HandlePlateMouseUp(Sender: TFtDrawingArea; X, Y, Button: Integer);
+    procedure HandlePlateMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
+    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+
+    procedure CreatePopupWindow();
+    procedure DestroyPopupWindow();
+    procedure RefreshWindowRects();
+    procedure InitAtoms();
+    function DesktopAt(X, Y: Integer): Integer;
+  public
+    constructor Create(AParentWindow: TFtWindow; AX, AY, AW, AH: Integer);
+    destructor Destroy(); override;
+
+    procedure SwitchToDesktop(const ADesktop: Integer);
+    function QueryCurrentDesktop(): Integer;
+
+    procedure ApplyThemeStyle();
+    procedure ShowPopup();
+    procedure HidePopup();
+    procedure TogglePopup();
+    function IsPopupOpen(): Boolean;
+
+    procedure Tick();
+    procedure SetBounds(AX, AY, AW, AH: Integer);
+
+    property Button: TFtButton read FButton;
+    property CurrentDesktop: Integer read FCurDesktop;
+    property DesktopCount: Integer read FDesktopCount;
+    property PopupWindow: TFtWindow read FPopupWindow;
+    property OnDismiss: TNotifyEvent read FOnDismiss write FOnDismiss;
+  end;
+
 function GetPowerIconSVG(AIsDark: Boolean): string;
 function GetVolumeIconSVG(AKind: TVolumeIconKind; AIsDark: Boolean): string;
 function GetBatteryIconSVG(APercent: Integer; ACharging: Boolean; APresent: Boolean; AIsDark: Boolean): string;
@@ -539,6 +604,7 @@ function GetLanIconSVG(AConnected: Boolean; ASignal: Integer; AEnabled: Boolean;
 function GetBluetoothIconSVG(AEnabled: Boolean; AConnected: Boolean; AIsDark: Boolean): string;
 function GetKeyboardIconSVG(const ALayout: string; AIsDark: Boolean): string;
 function GetDisplayIconSVG(AMonitorCount: Integer; AIsDark: Boolean): string;
+function GetTaskViewIconSVG(AIsDark: Boolean): string;
 
 implementation
 
@@ -854,6 +920,22 @@ begin
       '<line x1="12" y1="17" x2="12" y2="21"/>' +
       '</svg>';
   end;
+end;
+
+function GetTaskViewIconSVG(AIsDark: Boolean): string;
+var
+  c: string;
+begin
+  if AIsDark then
+    c := SVG_ICON_COLOR_DARK
+  else
+    c := SVG_ICON_COLOR_LIGHT;
+
+  Result :=
+    '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="2" y="7" width="14" height="12" rx="2"/>' +
+    '<path d="M8 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/>' +
+    '</svg>';
 end;
 
 procedure ExecShellCmdAsync(const ACmd: string);
@@ -4503,6 +4585,543 @@ begin
   finally
     FQueryBusy := False;
   end;
+end;
+
+{ TShellWorkspaceApplet Implementation }
+
+procedure c_free(p: Pointer); cdecl; external 'c' name 'free';
+
+function InternAtom(AConn: Pxcb_connection_t; const AName: string): Cardinal;
+var
+  cookie: xcb_intern_atom_cookie_t;
+  reply: Pxcb_intern_atom_reply_t;
+begin
+  Result := 0;
+  if AConn = nil then Exit;
+  cookie := xcb_intern_atom(AConn, 0, Length(AName), PChar(AName));
+  reply := xcb_intern_atom_reply(AConn, cookie, nil);
+  if reply <> nil then
+  begin
+    Result := reply^.atom;
+    c_free(reply);
+  end;
+end;
+
+constructor TShellWorkspaceApplet.Create(AParentWindow: TFtWindow; AX, AY, AW, AH: Integer);
+var
+  isDark: Boolean;
+begin
+  inherited Create();
+  FPanelWindow := AParentWindow;
+  FPopupWindow := nil;
+  FPlate := nil;
+  FCurDesktop := 0;
+  FDesktopCount := 4;
+  FHoveredDesktop := -1;
+  FMouseDownDesktop := -1;
+  FScreenWidth := 1920;
+  FScreenHeight := 1080;
+  SetLength(FWindowRects, 0);
+
+  if FtIsLibLoaded() and Assigned(ft_backend_get_connection) then
+  begin
+    FConn := Pxcb_connection_t(ft_backend_get_connection());
+    if Assigned(ft_backend_get_screen) then
+    begin
+      FScreen := Pxcb_screen_t(ft_backend_get_screen());
+      if FScreen <> nil then
+      begin
+        FRootWindow := FScreen^.root;
+        FScreenWidth := FScreen^.width_in_pixels;
+        FScreenHeight := FScreen^.height_in_pixels;
+      end;
+    end;
+  end;
+
+  InitAtoms();
+  FCurDesktop := QueryCurrentDesktop();
+
+  isDark := IsDarkTheme();
+  FButton := TFtButton.Create(AParentWindow, AX, AY, AW, AH, '');
+  FButton.IsToggle := True;
+  FButton.Flat := True;
+  FButton.CornerRadius := 6.0;
+  FButton.IconPosition := ftipOnly;
+  FButton.SetIconSize(18, 18);
+  FButton.SetIconSVG(GetTaskViewIconSVG(isDark));
+  FButton.OnClick := @HandleButtonClick;
+end;
+
+destructor TShellWorkspaceApplet.Destroy();
+begin
+  DestroyPopupWindow();
+  if Assigned(FButton) then
+  begin
+    FButton.Free();
+    FButton := nil;
+  end;
+  inherited Destroy();
+end;
+
+procedure TShellWorkspaceApplet.InitAtoms();
+begin
+  if FConn = nil then Exit;
+  FAtomNetCurrentDesktop := InternAtom(FConn, '_NET_CURRENT_DESKTOP');
+  FAtomNetNumberOfDesktops := InternAtom(FConn, '_NET_NUMBER_OF_DESKTOPS');
+  FAtomNetClientList := InternAtom(FConn, '_NET_CLIENT_LIST');
+  FAtomNetWmDesktop := InternAtom(FConn, '_NET_WM_DESKTOP');
+end;
+
+function TShellWorkspaceApplet.QueryCurrentDesktop(): Integer;
+var
+  cookie: xcb_get_property_cookie_t;
+  reply: Pxcb_get_property_reply_t;
+begin
+  Result := 0;
+  if (FConn = nil) or (FRootWindow = 0) or (FAtomNetCurrentDesktop = 0) then Exit;
+
+  cookie := xcb_get_property(FConn, 0, FRootWindow, FAtomNetCurrentDesktop, XCB_ATOM_CARDINAL, 0, 1);
+  reply := xcb_get_property_reply(FConn, cookie, nil);
+  if reply = nil then Exit;
+
+  try
+    if xcb_get_property_value_length(reply) >= SizeOf(Cardinal) then
+      Result := Integer(PCardinal(xcb_get_property_value(reply))^);
+  finally
+    c_free(reply);
+  end;
+end;
+
+procedure TShellWorkspaceApplet.SwitchToDesktop(const ADesktop: Integer);
+var
+  ev: xcb_client_message_event_t;
+begin
+  if (FConn = nil) or (FRootWindow = 0) or (FAtomNetCurrentDesktop = 0) then Exit;
+
+  FillChar(ev, SizeOf(ev), 0);
+  ev.response_type := XCB_CLIENT_MESSAGE;
+  ev.format := 32;
+  ev.window := FRootWindow;
+  ev.type_ := FAtomNetCurrentDesktop;
+  PCardinal(@ev.data.raw[0])^ := Cardinal(ADesktop);
+  PCardinal(@ev.data.raw[4])^ := XCB_CURRENT_TIME;
+
+  xcb_send_event(FConn, 0, FRootWindow,
+                 XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT or XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY,
+                 PChar(@ev));
+  xcb_flush(FConn);
+  FCurDesktop := ADesktop;
+end;
+
+procedure TShellWorkspaceApplet.RefreshWindowRects();
+var
+  cookie: xcb_get_property_cookie_t;
+  reply: Pxcb_get_property_reply_t;
+  geomCookie: xcb_get_geometry_cookie_t;
+  geomReply: Pxcb_get_geometry_reply_t;
+  deskCookie: xcb_get_property_cookie_t;
+  deskReply: Pxcb_get_property_reply_t;
+  wins: Pxcb_window_t;
+  len, i, count, desk: Integer;
+begin
+  SetLength(FWindowRects, 0);
+  if (FConn = nil) or (FRootWindow = 0) or (FAtomNetClientList = 0) then Exit;
+
+  cookie := xcb_get_property(FConn, 0, FRootWindow, FAtomNetClientList, XCB_ATOM_WINDOW, 0, 1024);
+  reply := xcb_get_property_reply(FConn, cookie, nil);
+  if reply = nil then Exit;
+
+  try
+    len := xcb_get_property_value_length(reply) div SizeOf(xcb_window_t);
+    if len > 0 then
+    begin
+      wins := Pxcb_window_t(xcb_get_property_value(reply));
+      count := 0;
+      SetLength(FWindowRects, len);
+      for i := 0 to len - 1 do
+      begin
+        desk := 0;
+        if FAtomNetWmDesktop <> 0 then
+        begin
+          deskCookie := xcb_get_property(FConn, 0, wins[i], FAtomNetWmDesktop, XCB_ATOM_CARDINAL, 0, 1);
+          deskReply := xcb_get_property_reply(FConn, deskCookie, nil);
+          if deskReply <> nil then
+          begin
+            if xcb_get_property_value_length(deskReply) >= SizeOf(Cardinal) then
+              desk := Integer(PCardinal(xcb_get_property_value(deskReply))^);
+            c_free(deskReply);
+          end;
+        end;
+
+        geomCookie := xcb_get_geometry(FConn, wins[i]);
+        geomReply := xcb_get_geometry_reply(FConn, geomCookie, nil);
+        if geomReply <> nil then
+        begin
+          FWindowRects[count].X := geomReply^.x;
+          FWindowRects[count].Y := geomReply^.y;
+          FWindowRects[count].W := geomReply^.width;
+          FWindowRects[count].H := geomReply^.height;
+          FWindowRects[count].Desktop := desk;
+          Inc(count);
+          c_free(geomReply);
+        end;
+      end;
+      SetLength(FWindowRects, count);
+    end;
+  finally
+    c_free(reply);
+  end;
+end;
+
+function TShellWorkspaceApplet.DesktopAt(X, Y: Integer): Integer;
+var
+  cardW, cardH, cardGap, startX, startY, d, cx, cy: Integer;
+begin
+  Result := -1;
+  cardW := 175;
+  cardH := 125;
+  cardGap := 14;
+  startX := 16;
+  startY := 36;
+
+  for d := 0 to 3 do
+  begin
+    cx := startX + d * (cardW + cardGap);
+    cy := startY;
+    if (X >= cx) and (X < cx + cardW) and (Y >= cy) and (Y < cy + cardH) then
+      Exit(d);
+  end;
+end;
+
+procedure TShellWorkspaceApplet.HandleButtonClick(Sender: TFtButton);
+begin
+  TogglePopup();
+end;
+
+procedure TShellWorkspaceApplet.HandlePlateMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
+var
+  d: Integer;
+begin
+  d := DesktopAt(X, Y);
+  if d <> FHoveredDesktop then
+  begin
+    FHoveredDesktop := d;
+    if Assigned(FPlate) then
+      FPlate.Invalidate();
+  end;
+end;
+
+procedure TShellWorkspaceApplet.HandlePlateMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+begin
+  if Button = 1 then
+    FMouseDownDesktop := DesktopAt(X, Y)
+  else
+    FMouseDownDesktop := -1;
+end;
+
+procedure TShellWorkspaceApplet.HandlePlateMouseUp(Sender: TFtDrawingArea; X, Y, Button: Integer);
+var
+  clickedDesk: Integer;
+begin
+  if Button = 1 then
+  begin
+    clickedDesk := DesktopAt(X, Y);
+    if (clickedDesk >= 0) and (clickedDesk = FMouseDownDesktop) then
+    begin
+      SwitchToDesktop(clickedDesk);
+      HidePopup();
+      if Assigned(FOnDismiss) then
+        FOnDismiss(Self);
+    end;
+  end;
+  FMouseDownDesktop := -1;
+end;
+
+procedure TShellWorkspaceApplet.HandlePlateMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
+begin
+  if FHoveredDesktop <> -1 then
+  begin
+    FHoveredDesktop := -1;
+    if Assigned(FPlate) then
+      FPlate.Invalidate();
+  end;
+end;
+
+procedure TShellWorkspaceApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+begin
+  HidePopup();
+  if Assigned(FOnDismiss) then
+    FOnDismiss(Self);
+end;
+
+procedure TShellWorkspaceApplet.CreatePopupWindow();
+var
+  popX, popY, popW, popH: Integer;
+begin
+  if Assigned(FPopupWindow) then Exit;
+
+  popW := 780;
+  popH := 175;
+
+  if Assigned(FButton) and Assigned(FPanelWindow) then
+  begin
+    popX := FButton.X + (FButton.Width - popW) div 2;
+    popX := Max(10, Min(popX, FPanelWindow.Width - popW - 10));
+    if FButton.Y < (FPanelWindow.Height div 2) then
+      popY := FButton.Y + FButton.Height + 4
+    else
+      popY := FButton.Y - popH - 4;
+  end
+  else
+  begin
+    popX := 90;
+    popY := 36;
+  end;
+
+  FPopupWindow := TFtWindow.Create(popW, popH, 'shellsama-workspaces-popup');
+  FPopupWindow.WindowType := ftwtPopupMenu;
+  FPopupWindow.Borderless := True;
+  FPopupWindow.SkipTaskbar := True;
+  FPopupWindow.SetPosition(popX, popY);
+  FPopupWindow.OnPopupDismiss := @HandlePopupWindowDismiss;
+  FPlate := TFtDrawingArea.Create(FPopupWindow, 0, 0, popW, popH);
+  FPlate.OnPaint := @HandlePlatePaint;
+  FPlate.OnMouseMove := @HandlePlateMouseMove;
+  FPlate.OnMouseDown := @HandlePlateMouseDown;
+  FPlate.OnMouseUp := @HandlePlateMouseUp;
+  FPlate.OnMouseLeave := @HandlePlateMouseLeave;
+end;
+
+procedure TShellWorkspaceApplet.DestroyPopupWindow();
+begin
+  if Assigned(FPopupWindow) then
+  begin
+    FPopupWindow.Hide();
+    FPopupWindow.Free();
+    FPopupWindow := nil;
+    FPlate := nil;
+  end;
+end;
+
+procedure TShellWorkspaceApplet.ShowPopup();
+begin
+  if not Assigned(FPopupWindow) then
+    CreatePopupWindow();
+
+  RefreshWindowRects();
+  FCurDesktop := QueryCurrentDesktop();
+  ApplyThemeStyle();
+
+  if Assigned(FPopupWindow) then
+  begin
+    FPopupWindow.Show();
+    FPopupWindow.GrabPopupInput();
+    if Assigned(FPlate) then
+      FPlate.Invalidate();
+    if Assigned(FButton) then
+      FButton.Toggled := True;
+  end;
+end;
+
+procedure TShellWorkspaceApplet.HidePopup();
+begin
+  if Assigned(FPopupWindow) then
+  begin
+    FPopupWindow.UngrabInput();
+    FPopupWindow.Hide();
+    if Assigned(FButton) then
+      FButton.Toggled := False;
+  end;
+end;
+
+procedure TShellWorkspaceApplet.TogglePopup();
+begin
+  if IsPopupOpen() then
+    HidePopup()
+  else
+    ShowPopup();
+end;
+
+function TShellWorkspaceApplet.IsPopupOpen(): Boolean;
+begin
+  Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
+end;
+
+procedure TShellWorkspaceApplet.ApplyThemeStyle();
+var
+  isDark: Boolean;
+begin
+  isDark := IsDarkTheme();
+  if Assigned(FButton) then
+    FButton.SetIconSVG(GetTaskViewIconSVG(isDark));
+  if Assigned(FPlate) then
+    FPlate.Invalidate();
+end;
+
+procedure TShellWorkspaceApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+var
+  isDark: Boolean;
+  cardW, cardH, cardGap, startX, startY, d, i: Integer;
+  cardX, cardY, miniX, miniY, miniW, miniH: Integer;
+  wx, wy, ww, wh, screenW, screenH: Integer;
+  titleStr: string;
+begin
+  if (Sender = nil) or (Canvas = nil) then Exit;
+  isDark := IsDarkTheme();
+
+  screenW := FScreenWidth;
+  if screenW <= 0 then screenW := 1920;
+  screenH := FScreenHeight;
+  if screenH <= 0 then screenH := 1080;
+
+  // 1. Popup plate background and border
+  if isDark then
+  begin
+    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 10.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 10.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.70);
+    Canvas.DrawText(20, 12, 'Virtual Desktops', 236 / 255, 239 / 255, 244 / 255);
+  end
+  else
+  begin
+    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 10.0, 248 / 255, 250 / 255, 252 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 10.0, 1.0, 203 / 255, 213 / 255, 225 / 255, 0.90);
+    Canvas.DrawText(20, 12, 'Virtual Desktops', 15 / 255, 23 / 255, 42 / 255);
+  end;
+
+  cardW := 175;
+  cardH := 125;
+  cardGap := 14;
+  startX := 16;
+  startY := 36;
+
+  for d := 0 to 3 do
+  begin
+    cardX := startX + d * (cardW + cardGap);
+    cardY := startY;
+
+    // Card background
+    if isDark then
+    begin
+      if d = FCurDesktop then
+      begin
+        Canvas.DrawRoundedRect(cardX, cardY, cardW, cardH, 8.0, 36 / 255, 39 / 255, 58 / 255, 0.90);
+        Canvas.DrawRoundedRectOutline(cardX, cardY, cardW, cardH, 8.0, 2.0, 59 / 255, 130 / 255, 246 / 255, 1.0);
+      end
+      else if d = FHoveredDesktop then
+      begin
+        Canvas.DrawRoundedRect(cardX, cardY, cardW, cardH, 8.0, 49 / 255, 50 / 255, 68 / 255, 0.70);
+        Canvas.DrawRoundedRectOutline(cardX, cardY, cardW, cardH, 8.0, 1.0, 137 / 255, 180 / 255, 250 / 255, 0.80);
+      end
+      else
+      begin
+        Canvas.DrawRoundedRect(cardX, cardY, cardW, cardH, 8.0, 30 / 255, 30 / 255, 46 / 255, 0.60);
+        Canvas.DrawRoundedRectOutline(cardX, cardY, cardW, cardH, 8.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.50);
+      end;
+    end
+    else
+    begin
+      if d = FCurDesktop then
+      begin
+        Canvas.DrawRoundedRect(cardX, cardY, cardW, cardH, 8.0, 239 / 255, 246 / 255, 255 / 255, 0.95);
+        Canvas.DrawRoundedRectOutline(cardX, cardY, cardW, cardH, 8.0, 2.0, 59 / 255, 130 / 255, 246 / 255, 1.0);
+      end
+      else if d = FHoveredDesktop then
+      begin
+        Canvas.DrawRoundedRect(cardX, cardY, cardW, cardH, 8.0, 241 / 255, 245 / 255, 249 / 255, 0.85);
+        Canvas.DrawRoundedRectOutline(cardX, cardY, cardW, cardH, 8.0, 1.0, 148 / 255, 163 / 255, 184 / 255, 0.80);
+      end
+      else
+      begin
+        Canvas.DrawRoundedRect(cardX, cardY, cardW, cardH, 8.0, 255 / 255, 255 / 255, 255 / 255, 0.70);
+        Canvas.DrawRoundedRectOutline(cardX, cardY, cardW, cardH, 8.0, 1.0, 226 / 255, 232 / 255, 240 / 255, 0.90);
+      end;
+    end;
+
+    // Card Header
+    titleStr := 'Desktop ' + IntToStr(d + 1);
+    if d = FCurDesktop then
+      titleStr := titleStr + ' (Active)';
+
+    if isDark then
+    begin
+      if d = FCurDesktop then
+        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 137 / 255, 180 / 255, 250 / 255)
+      else
+        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 186 / 255, 194 / 255, 222 / 255);
+    end
+    else
+    begin
+      if d = FCurDesktop then
+        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 37 / 255, 99 / 255, 235 / 255)
+      else
+        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 51 / 255, 65 / 255, 85 / 255);
+    end;
+
+    // Mini-screen preview box
+    miniX := cardX + 8;
+    miniY := cardY + 26;
+    miniW := cardW - 16;
+    miniH := cardH - 34;
+
+    if isDark then
+    begin
+      Canvas.DrawRoundedRect(miniX, miniY, miniW, miniH, 4.0, 17 / 255, 17 / 255, 27 / 255, 0.90);
+      Canvas.DrawRoundedRectOutline(miniX, miniY, miniW, miniH, 4.0, 1.0, 49 / 255, 50 / 255, 68 / 255, 0.60);
+    end
+    else
+    begin
+      Canvas.DrawRoundedRect(miniX, miniY, miniW, miniH, 4.0, 241 / 255, 245 / 255, 249 / 255, 0.90);
+      Canvas.DrawRoundedRectOutline(miniX, miniY, miniW, miniH, 4.0, 1.0, 203 / 255, 213 / 255, 225 / 255, 0.80);
+    end;
+
+    // Render miniature windows belonging to desktop d
+    for i := 0 to High(FWindowRects) do
+    begin
+      if (FWindowRects[i].Desktop = d) or (FWindowRects[i].Desktop = Integer($FFFFFFFF)) then
+      begin
+        wx := miniX + Max(2, Round(FWindowRects[i].X * miniW / screenW));
+        wy := miniY + Max(2, Round(FWindowRects[i].Y * miniH / screenH));
+        ww := Min(miniW - 4, Max(16, Round(FWindowRects[i].W * miniW / screenW)));
+        wh := Min(miniH - 4, Max(12, Round(FWindowRects[i].H * miniH / screenH)));
+
+        if isDark then
+        begin
+          Canvas.DrawRoundedRect(wx, wy, ww, wh, 3.0, 69 / 255, 71 / 255, 90 / 255, 0.85);
+          Canvas.DrawRoundedRectOutline(wx, wy, ww, wh, 3.0, 1.0, 137 / 255, 180 / 255, 250 / 255, 0.70);
+          Canvas.DrawRoundedRect(wx, wy, ww, 4, 2.0, 137 / 255, 180 / 255, 250 / 255, 0.90);
+        end
+        else
+        begin
+          Canvas.DrawRoundedRect(wx, wy, ww, wh, 3.0, 203 / 255, 213 / 255, 225 / 255, 0.90);
+          Canvas.DrawRoundedRectOutline(wx, wy, ww, wh, 3.0, 1.0, 100 / 255, 116 / 255, 139 / 255, 0.70);
+          Canvas.DrawRoundedRect(wx, wy, ww, 4, 2.0, 59 / 255, 130 / 255, 246 / 255, 0.90);
+        end;
+      end;
+    end;
+  end;
+end;
+
+procedure TShellWorkspaceApplet.Tick();
+var
+  curDesk: Integer;
+begin
+  curDesk := QueryCurrentDesktop();
+  if curDesk <> FCurDesktop then
+  begin
+    FCurDesktop := curDesk;
+    if IsPopupOpen() then
+    begin
+      RefreshWindowRects();
+      if Assigned(FPlate) then
+        FPlate.Invalidate();
+    end;
+  end;
+end;
+
+procedure TShellWorkspaceApplet.SetBounds(AX, AY, AW, AH: Integer);
+begin
+  if Assigned(FButton) then
+    FButton.SetBounds(AX, AY, AW, AH);
 end;
 
 end.

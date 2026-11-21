@@ -22,6 +22,7 @@ type
     FBluetoothApplet : TShellBluetoothApplet;
     FKeyboardApplet  : TShellKeyboardApplet;
     FDisplayApplet   : TShellDisplayApplet;
+    FWorkspaceApplet : TShellWorkspaceApplet;
   protected
     procedure SetUp(); override;
     procedure TearDown(); override;
@@ -44,6 +45,7 @@ type
     procedure TestKeyboardPopupLifecycle();
     procedure TestDisplayAppletCreationAndGlyphs();
     procedure TestDisplayPopupLifecycle();
+    procedure TestWorkspaceAppletCreationAndPopupLifecycle();
     procedure TestAppletsDarkModeTheme();
   end;
 
@@ -74,10 +76,17 @@ begin
   FBluetoothApplet := TShellBluetoothApplet.Create(FTestWin, 300, 10, 32, 28);
   FKeyboardApplet := TShellKeyboardApplet.Create(FTestWin, 340, 10, 32, 28);
   FDisplayApplet := TShellDisplayApplet.Create(FTestWin, 380, 10, 32, 28);
+  FWorkspaceApplet := TShellWorkspaceApplet.Create(FTestWin, 420, 10, 36, 32);
 end;
 
 procedure TAppletsTest.TearDown();
 begin
+  if Assigned(FWorkspaceApplet) then
+  begin
+    FWorkspaceApplet.Free();
+    FWorkspaceApplet := nil;
+  end;
+
   if Assigned(FDisplayApplet) then
   begin
     FDisplayApplet.Free();
@@ -584,6 +593,32 @@ begin
   AssertEquals('Button Y updated', 14, FDisplayApplet.Button.Y);
 end;
 
+procedure TAppletsTest.TestWorkspaceAppletCreationAndPopupLifecycle();
+begin
+  AssertNotNull('Workspace applet created', FWorkspaceApplet);
+  AssertNotNull('Workspace applet button created', FWorkspaceApplet.Button);
+  AssertEquals('Workspace button width', 36, FWorkspaceApplet.Button.Width);
+  AssertEquals('Workspace button height', 32, FWorkspaceApplet.Button.Height);
+  AssertFalse('Workspace popup initially closed', FWorkspaceApplet.IsPopupOpen());
+
+  // Open popup
+  FWorkspaceApplet.ShowPopup();
+  AssertTrue('Workspace popup open after ShowPopup', FWorkspaceApplet.IsPopupOpen());
+  AssertNotNull('Workspace popup window allocated', FWorkspaceApplet.PopupWindow);
+
+  // Close popup
+  FWorkspaceApplet.HidePopup();
+  AssertFalse('Workspace popup closed after HidePopup', FWorkspaceApplet.IsPopupOpen());
+
+  // Toggle open
+  FWorkspaceApplet.TogglePopup();
+  AssertTrue('Workspace popup open after TogglePopup', FWorkspaceApplet.IsPopupOpen());
+
+  // Toggle close
+  FWorkspaceApplet.TogglePopup();
+  AssertFalse('Workspace popup closed after second TogglePopup', FWorkspaceApplet.IsPopupOpen());
+end;
+
 procedure TAppletsTest.TestAppletsDarkModeTheme();
 var
   savedDark: Boolean;
@@ -624,6 +659,10 @@ begin
     AssertTrue('Display popup open in dark mode', FDisplayApplet.IsPopupOpen());
     AssertNotNull('Display popup window exists in dark mode', FDisplayApplet.PopupWindow);
 
+    FWorkspaceApplet.ShowPopup();
+    AssertTrue('Workspace popup open in dark mode', FWorkspaceApplet.IsPopupOpen());
+    AssertNotNull('Workspace popup window exists in dark mode', FWorkspaceApplet.PopupWindow);
+
     // Apply theme styling updates popups without error
     FVolumeApplet.ApplyThemeStyle();
     FClockApplet.ApplyThemeStyle();
@@ -633,6 +672,7 @@ begin
     FBluetoothApplet.ApplyThemeStyle();
     FKeyboardApplet.ApplyThemeStyle();
     FDisplayApplet.ApplyThemeStyle();
+    FWorkspaceApplet.ApplyThemeStyle();
     AssertTrue('Volume popup remains open after ApplyThemeStyle', FVolumeApplet.IsPopupOpen());
     AssertTrue('Clock popup remains open after ApplyThemeStyle', FClockApplet.IsPopupOpen());
     AssertTrue('Battery popup remains open after ApplyThemeStyle', FBatteryApplet.IsPopupOpen());
@@ -641,6 +681,7 @@ begin
     AssertTrue('Bluetooth popup remains open after ApplyThemeStyle', FBluetoothApplet.IsPopupOpen());
     AssertTrue('Keyboard popup remains open after ApplyThemeStyle', FKeyboardApplet.IsPopupOpen());
     AssertTrue('Display popup remains open after ApplyThemeStyle', FDisplayApplet.IsPopupOpen());
+    AssertTrue('Workspace popup remains open after ApplyThemeStyle', FWorkspaceApplet.IsPopupOpen());
 
     // Switch to light mode and apply theme style
     FtApp().DarkMode := False;
@@ -652,6 +693,7 @@ begin
     FBluetoothApplet.ApplyThemeStyle();
     FKeyboardApplet.ApplyThemeStyle();
     FDisplayApplet.ApplyThemeStyle();
+    FWorkspaceApplet.ApplyThemeStyle();
     AssertTrue('Volume popup remains open after switching to light mode', FVolumeApplet.IsPopupOpen());
     AssertTrue('Clock popup remains open after switching to light mode', FClockApplet.IsPopupOpen());
     AssertTrue('Battery popup remains open after switching to light mode', FBatteryApplet.IsPopupOpen());
@@ -660,6 +702,7 @@ begin
     AssertTrue('Bluetooth popup remains open after switching to light mode', FBluetoothApplet.IsPopupOpen());
     AssertTrue('Keyboard popup remains open after switching to light mode', FKeyboardApplet.IsPopupOpen());
     AssertTrue('Display popup remains open after switching to light mode', FDisplayApplet.IsPopupOpen());
+    AssertTrue('Workspace popup remains open after switching to light mode', FWorkspaceApplet.IsPopupOpen());
 
     // Hide popups
     FVolumeApplet.HidePopup();
@@ -670,6 +713,7 @@ begin
     FBluetoothApplet.HidePopup();
     FKeyboardApplet.HidePopup();
     FDisplayApplet.HidePopup();
+    FWorkspaceApplet.HidePopup();
     AssertFalse('Volume popup closed', FVolumeApplet.IsPopupOpen());
     AssertFalse('Clock popup closed', FClockApplet.IsPopupOpen());
     AssertFalse('Battery popup closed', FBatteryApplet.IsPopupOpen());
@@ -678,6 +722,7 @@ begin
     AssertFalse('Bluetooth popup closed', FBluetoothApplet.IsPopupOpen());
     AssertFalse('Keyboard popup closed', FKeyboardApplet.IsPopupOpen());
     AssertFalse('Display popup closed', FDisplayApplet.IsPopupOpen());
+    AssertFalse('Workspace popup closed', FWorkspaceApplet.IsPopupOpen());
   finally
     FtApp().DarkMode := savedDark;
   end;

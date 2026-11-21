@@ -21,12 +21,13 @@ type
   PCardinalArray = ^TCardinalArray;
   TCardinalArray = array[0..4] of Cardinal;
 
-  TPanelAppletKind = (pakNone, pakVolume, pakClock, pakSession, pakBattery, pakBluetooth, pakWired, pakLan, pakKeyboard, pakDisplay);
+  TPanelAppletKind = (pakNone, pakVolume, pakClock, pakSession, pakBattery, pakBluetooth, pakWired, pakLan, pakKeyboard, pakDisplay, pakWorkspace);
 
   TShellTopPanel = class
   private
     FWindow         : TFtWindow;
     FLauncherBtn    : TFtButton;
+    FWorkspaceApplet: TShellWorkspaceApplet;
     FShowDesktopBtn : TFtButton;
     FSessionApplet  : TShellSessionApplet;
     FClockApplet    : TShellClockApplet;
@@ -68,6 +69,7 @@ type
 
     procedure HandleLauncherButtonClick(Sender: TFtButton);
     procedure HandleShowDesktopButtonClick(Sender: TFtButton);
+    procedure HandleWorkspaceButtonClick(Sender: TFtButton);
     procedure HandleTrayLayoutChanged(Sender: TObject);
 
     procedure HandleVolumeButtonClick(Sender: TFtButton);
@@ -122,6 +124,7 @@ type
     property BackgroundOpacity: Double          read GetBackgroundOpacity write SetBackgroundOpacity;
     property WindowWidget    : TFtWindow        read FWindow;
     property LauncherWidget  : TFtButton        read FLauncherBtn;
+    property WorkspaceApplet : TShellWorkspaceApplet read FWorkspaceApplet;
     property ClockWidget     : TFtWidget        read GetClockWidget;
     property ClockApplet     : TShellClockApplet read FClockApplet;
     property ShowDesktopWidget: TFtButton       read FShowDesktopBtn;
@@ -391,6 +394,12 @@ begin
     FSessionApplet := nil;
   end;
 
+  if Assigned(FWorkspaceApplet) then
+  begin
+    FWorkspaceApplet.Free();
+    FWorkspaceApplet := nil;
+  end;
+
   if Assigned(FWindow) then
   begin
     FWindow.Free();
@@ -414,6 +423,14 @@ begin
   if FTrackingActive then
     DismissAllApplets();
   ToggleShowDesktop();
+end;
+
+procedure TShellTopPanel.HandleWorkspaceButtonClick(Sender: TFtButton);
+begin
+  if FActiveApplet = pakWorkspace then
+    DismissAllApplets()
+  else
+    ActivateApplet(pakWorkspace);
 end;
 
 procedure TShellTopPanel.HandleTrayLayoutChanged(Sender: TObject);
@@ -696,6 +713,9 @@ begin
 
   if Assigned(FLanApplet) and FLanApplet.IsPopupOpen() then
     FLanApplet.HidePopup();
+
+  if Assigned(FWorkspaceApplet) and FWorkspaceApplet.IsPopupOpen() then
+    FWorkspaceApplet.HidePopup();
 end;
 
 procedure TShellTopPanel.DismissAllApplets();
@@ -740,6 +760,9 @@ begin
     pakLan:
       if Assigned(FLanApplet) then
         FLanApplet.ShowPopup();
+    pakWorkspace:
+      if Assigned(FWorkspaceApplet) then
+        FWorkspaceApplet.ShowPopup();
   end;
 
   UpdateButtonStates();
@@ -773,6 +796,9 @@ begin
 
   if Assigned(FLanApplet) and Assigned(FLanApplet.Button) then
     FLanApplet.Button.Toggled := (FActiveApplet = pakLan);
+
+  if Assigned(FWorkspaceApplet) and Assigned(FWorkspaceApplet.Button) then
+    FWorkspaceApplet.Button.Toggled := (FActiveApplet = pakWorkspace);
 end;
 
 function TShellTopPanel.GetClockWidget(): TFtWidget;
@@ -861,6 +887,11 @@ begin
   FLauncherBtn.SetIconSize(22, 22);
   FLauncherBtn.IconGap := 6;
   FLauncherBtn.OnClick := @HandleLauncherButtonClick;
+
+  // 1b. Task View / Virtual Desktops button
+  FWorkspaceApplet := TShellWorkspaceApplet.Create(FWindow, 90, 3, 36, 32);
+  FWorkspaceApplet.Button.OnClick := @HandleWorkspaceButtonClick;
+  FWorkspaceApplet.OnDismiss := @HandleAppletDismiss;
 
   // 2. Show Desktop button on the extreme right
   FShowDesktopBtn := TFtButton.Create(FWindow,
@@ -1026,6 +1057,9 @@ begin
   if Assigned(FLauncherBtn) then
     FLauncherBtn.SetIconSVG(ResolveLauncherIconSVG(isDark));
 
+  if Assigned(FWorkspaceApplet) then
+    FWorkspaceApplet.ApplyThemeStyle();
+
   if Assigned(FShowDesktopBtn) then
     FShowDesktopBtn.SetIconSVG(GetDesktopIconSVG(isDark));
 
@@ -1081,6 +1115,8 @@ begin
     FWiredApplet.Tick();
   if Assigned(FLanApplet) then
     FLanApplet.Tick();
+  if Assigned(FWorkspaceApplet) then
+    FWorkspaceApplet.Tick();
 
   UpdateAppletPositions();
 
@@ -1088,6 +1124,9 @@ begin
   if FTrackingActive then
   begin
     case FActiveApplet of
+      pakWorkspace:
+        if Assigned(FWorkspaceApplet) and not FWorkspaceApplet.IsPopupOpen() then
+          DismissAllApplets();
       pakVolume:
         if Assigned(FVolumeApplet) and not FVolumeApplet.IsPopupOpen() then
           DismissAllApplets();
