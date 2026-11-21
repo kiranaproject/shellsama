@@ -4782,7 +4782,7 @@ begin
   cardH := 125;
   cardGap := 14;
   startX := 16;
-  startY := 36;
+  startY := 38;
 
   for d := 0 to 3 do
   begin
@@ -4979,20 +4979,20 @@ begin
   begin
     Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 10.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
     Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 10.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.70);
-    Canvas.DrawText(20, 12, 'Virtual Desktops', 236 / 255, 239 / 255, 244 / 255);
+    Canvas.DrawText(20, 24, 'Virtual Desktops', 236 / 255, 239 / 255, 244 / 255);
   end
   else
   begin
     Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 10.0, 248 / 255, 250 / 255, 252 / 255, 0.98);
     Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 10.0, 1.0, 203 / 255, 213 / 255, 225 / 255, 0.90);
-    Canvas.DrawText(20, 12, 'Virtual Desktops', 15 / 255, 23 / 255, 42 / 255);
+    Canvas.DrawText(20, 24, 'Virtual Desktops', 15 / 255, 23 / 255, 42 / 255);
   end;
 
   cardW := 175;
   cardH := 125;
   cardGap := 14;
   startX := 16;
-  startY := 36;
+  startY := 38;
 
   for d := 0 to 3 do
   begin
@@ -5045,16 +5045,16 @@ begin
     if isDark then
     begin
       if d = FCurDesktop then
-        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 137 / 255, 180 / 255, 250 / 255)
+        Canvas.DrawText(cardX + 10, cardY + 18, titleStr, 137 / 255, 180 / 255, 250 / 255)
       else
-        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 186 / 255, 194 / 255, 222 / 255);
+        Canvas.DrawText(cardX + 10, cardY + 18, titleStr, 186 / 255, 194 / 255, 222 / 255);
     end
     else
     begin
       if d = FCurDesktop then
-        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 37 / 255, 99 / 255, 235 / 255)
+        Canvas.DrawText(cardX + 10, cardY + 18, titleStr, 37 / 255, 99 / 255, 235 / 255)
       else
-        Canvas.DrawText(cardX + 10, cardY + 7, titleStr, 51 / 255, 65 / 255, 85 / 255);
+        Canvas.DrawText(cardX + 10, cardY + 18, titleStr, 51 / 255, 65 / 255, 85 / 255);
     end;
 
     // Mini-screen preview box

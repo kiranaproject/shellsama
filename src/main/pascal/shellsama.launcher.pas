@@ -306,7 +306,7 @@ begin
 
   FWindow.Borderless := True;
   FWindow.SkipTaskbar := True;
-  FWindow.WindowType := ftwtUtility;
+  FWindow.WindowType := ftwtPopupMenu;
   FWindow.Style := 'background-color: transparent;';
   FWindow.BackgroundOpacity := 0.0;
   FWindow.OnPopupDismiss := @HandleDismiss;

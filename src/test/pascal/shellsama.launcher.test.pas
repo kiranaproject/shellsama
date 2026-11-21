@@ -212,6 +212,8 @@ procedure TLauncherTest.TestLauncherCardAndShadowGeometry();
 begin
   AssertNotNull('Launcher window exists', FLauncher.Window);
   AssertNotNull('Launcher background area exists', FLauncher.BackgroundArea);
+  AssertEquals('Launcher window type is ftwtPopupMenu',
+    Ord(ftwtPopupMenu), Ord(FLauncher.Window.WindowType));
   AssertEquals('Launcher total width includes shadow margin',
     LAUNCHER_CARD_WIDTH + LAUNCHER_SHADOW_MARGIN * 2, FLauncher.Window.Width);
   AssertEquals('Launcher total height includes shadow margin',
