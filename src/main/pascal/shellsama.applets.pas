@@ -557,6 +557,12 @@ type
     FAtomNetNumberOfDesktops: Cardinal;
     FAtomNetClientList    : Cardinal;
     FAtomNetWmDesktop     : Cardinal;
+    FAtomNetWmWindowType       : Cardinal;
+    FAtomNetWmWindowTypeDock   : Cardinal;
+    FAtomNetWmWindowTypeDesk   : Cardinal;
+    FAtomNetWmWindowTypeSplash : Cardinal;
+    FAtomNetWmState            : Cardinal;
+    FAtomNetWmStateSkipTaskbar : Cardinal;
     FOnDismiss       : TNotifyEvent;
     FWindowRects     : array of TDesktopWindowRect;
 
@@ -4667,10 +4673,16 @@ end;
 procedure TShellWorkspaceApplet.InitAtoms();
 begin
   if FConn = nil then Exit;
-  FAtomNetCurrentDesktop := InternAtom(FConn, '_NET_CURRENT_DESKTOP');
-  FAtomNetNumberOfDesktops := InternAtom(FConn, '_NET_NUMBER_OF_DESKTOPS');
-  FAtomNetClientList := InternAtom(FConn, '_NET_CLIENT_LIST');
-  FAtomNetWmDesktop := InternAtom(FConn, '_NET_WM_DESKTOP');
+  FAtomNetCurrentDesktop     := InternAtom(FConn, '_NET_CURRENT_DESKTOP');
+  FAtomNetNumberOfDesktops   := InternAtom(FConn, '_NET_NUMBER_OF_DESKTOPS');
+  FAtomNetClientList         := InternAtom(FConn, '_NET_CLIENT_LIST');
+  FAtomNetWmDesktop          := InternAtom(FConn, '_NET_WM_DESKTOP');
+  FAtomNetWmWindowType       := InternAtom(FConn, '_NET_WM_WINDOW_TYPE');
+  FAtomNetWmWindowTypeDock   := InternAtom(FConn, '_NET_WM_WINDOW_TYPE_DOCK');
+  FAtomNetWmWindowTypeDesk   := InternAtom(FConn, '_NET_WM_WINDOW_TYPE_DESKTOP');
+  FAtomNetWmWindowTypeSplash := InternAtom(FConn, '_NET_WM_WINDOW_TYPE_SPLASH');
+  FAtomNetWmState            := InternAtom(FConn, '_NET_WM_STATE');
+  FAtomNetWmStateSkipTaskbar := InternAtom(FConn, '_NET_WM_STATE_SKIP_TASKBAR');
 end;
 
 function TShellWorkspaceApplet.QueryCurrentDesktop(): Integer;
@@ -4722,8 +4734,14 @@ var
   geomReply: Pxcb_get_geometry_reply_t;
   deskCookie: xcb_get_property_cookie_t;
   deskReply: Pxcb_get_property_reply_t;
+  typeCookie: xcb_get_property_cookie_t;
+  typeReply: Pxcb_get_property_reply_t;
+  stateCookie: xcb_get_property_cookie_t;
+  stateReply: Pxcb_get_property_reply_t;
   wins: Pxcb_window_t;
-  len, i, count, desk: Integer;
+  atoms: Pxcb_atom_t;
+  len, i, k, count, desk, typeCount, stateCount: Integer;
+  isAppWin: Boolean;
 begin
   SetLength(FWindowRects, 0);
   if (FConn = nil) or (FRootWindow = 0) or (FAtomNetClientList = 0) then Exit;
@@ -4741,6 +4759,61 @@ begin
       SetLength(FWindowRects, len);
       for i := 0 to len - 1 do
       begin
+        // Filter out desktop background, docks/panels, and splash screens
+        isAppWin := True;
+        if FAtomNetWmWindowType <> 0 then
+        begin
+          typeCookie := xcb_get_property(FConn, 0, wins[i], FAtomNetWmWindowType, XCB_ATOM_ATOM, 0, 16);
+          typeReply := xcb_get_property_reply(FConn, typeCookie, nil);
+          if typeReply <> nil then
+          begin
+            typeCount := xcb_get_property_value_length(typeReply) div SizeOf(xcb_atom_t);
+            if typeCount > 0 then
+            begin
+              atoms := Pxcb_atom_t(xcb_get_property_value(typeReply));
+              for k := 0 to typeCount - 1 do
+              begin
+                if (atoms[k] = FAtomNetWmWindowTypeDock) or
+                   (atoms[k] = FAtomNetWmWindowTypeDesk) or
+                   (atoms[k] = FAtomNetWmWindowTypeSplash) then
+                begin
+                  isAppWin := False;
+                  Break;
+                end;
+              end;
+            end;
+            c_free(typeReply);
+          end;
+        end;
+
+        if not isAppWin then Continue;
+
+        // Filter out skip-taskbar utility/overlay surfaces
+        if FAtomNetWmState <> 0 then
+        begin
+          stateCookie := xcb_get_property(FConn, 0, wins[i], FAtomNetWmState, XCB_ATOM_ATOM, 0, 32);
+          stateReply := xcb_get_property_reply(FConn, stateCookie, nil);
+          if stateReply <> nil then
+          begin
+            stateCount := xcb_get_property_value_length(stateReply) div SizeOf(xcb_atom_t);
+            if stateCount > 0 then
+            begin
+              atoms := Pxcb_atom_t(xcb_get_property_value(stateReply));
+              for k := 0 to stateCount - 1 do
+              begin
+                if atoms[k] = FAtomNetWmStateSkipTaskbar then
+                begin
+                  isAppWin := False;
+                  Break;
+                end;
+              end;
+            end;
+            c_free(stateReply);
+          end;
+        end;
+
+        if not isAppWin then Continue;
+
         desk := 0;
         if FAtomNetWmDesktop <> 0 then
         begin
@@ -5058,22 +5131,11 @@ begin
         Canvas.DrawText(cardX + 10, cardY + 18, titleStr, 51 / 255, 65 / 255, 85 / 255);
     end;
 
-    // Mini-screen preview box
+    // Blank container bounds for window thumbnails
     miniX := cardX + 8;
     miniY := cardY + 26;
     miniW := cardW - 16;
     miniH := cardH - 34;
-
-    if isDark then
-    begin
-      Canvas.DrawRoundedRect(miniX, miniY, miniW, miniH, 4.0, 17 / 255, 17 / 255, 27 / 255, 0.90);
-      Canvas.DrawRoundedRectOutline(miniX, miniY, miniW, miniH, 4.0, 1.0, 49 / 255, 50 / 255, 68 / 255, 0.60);
-    end
-    else
-    begin
-      Canvas.DrawRoundedRect(miniX, miniY, miniW, miniH, 4.0, 241 / 255, 245 / 255, 249 / 255, 0.90);
-      Canvas.DrawRoundedRectOutline(miniX, miniY, miniW, miniH, 4.0, 1.0, 203 / 255, 213 / 255, 225 / 255, 0.80);
-    end;
 
     // Render miniature windows belonging to desktop d
     for i := 0 to High(FWindowRects) do
