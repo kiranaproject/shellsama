@@ -933,9 +933,9 @@ begin
 
   Result :=
     '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M 5 8 H 3.5 C 2.7 8 2 8.7 2 9.5 V 14.5 C 2 15.3 2.7 16 3.5 16 H 5"/>' +
-    '<rect x="7" y="6" width="10" height="12" rx="1.5"/>' +
-    '<path d="M 19 8 H 20.5 C 21.3 8 22 8.7 22 9.5 V 14.5 C 22 15.3 21.3 16 20.5 16 H 19"/>' +
+    '<path d="M 4 8 H 2.5 C 1.8 8 1.2 8.6 1.2 9.3 V 14.7 C 1.2 15.4 1.8 16 2.5 16 H 4"/>' +
+    '<rect x="8" y="6" width="8" height="12" rx="1.5"/>' +
+    '<path d="M 20 8 H 21.5 C 22.2 8 22.8 8.6 22.8 9.3 V 14.7 C 22.8 15.4 22.2 16 21.5 16 H 20"/>' +
     '</svg>';
 end;
 
