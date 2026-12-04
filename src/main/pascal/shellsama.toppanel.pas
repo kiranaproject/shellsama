@@ -67,29 +67,29 @@ type
     procedure PublishThemeToRoot(ADarkMode: Boolean);
     procedure SetupWindow();
 
-    procedure HandleLauncherButtonClick(Sender: TFtButton);
-    procedure HandleShowDesktopButtonClick(Sender: TFtButton);
-    procedure HandleWorkspaceButtonClick(Sender: TFtButton);
+    procedure HandleLauncherButtonClick(Sender: TObject);
+    procedure HandleShowDesktopButtonClick(Sender: TObject);
+    procedure HandleWorkspaceButtonClick(Sender: TObject);
     procedure HandleTrayLayoutChanged(Sender: TObject);
 
-    procedure HandleVolumeButtonClick(Sender: TFtButton);
-    procedure HandleVolumeButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleClockButtonClick(Sender: TFtButton);
-    procedure HandleClockButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleSessionButtonClick(Sender: TFtButton);
-    procedure HandleSessionButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleBatteryButtonClick(Sender: TFtButton);
-    procedure HandleBatteryButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleBluetoothButtonClick(Sender: TFtButton);
-    procedure HandleBluetoothButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleWiredButtonClick(Sender: TFtButton);
-    procedure HandleWiredButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleLanButtonClick(Sender: TFtButton);
-    procedure HandleLanButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleKeyboardButtonClick(Sender: TFtButton);
-    procedure HandleKeyboardButtonHover(Sender: TFtButton; Hovered: Boolean);
-    procedure HandleDisplayButtonClick(Sender: TFtButton);
-    procedure HandleDisplayButtonHover(Sender: TFtButton; Hovered: Boolean);
+    procedure HandleVolumeButtonClick(Sender: TObject);
+    procedure HandleVolumeButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleClockButtonClick(Sender: TObject);
+    procedure HandleClockButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleSessionButtonClick(Sender: TObject);
+    procedure HandleSessionButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleBatteryButtonClick(Sender: TObject);
+    procedure HandleBatteryButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleBluetoothButtonClick(Sender: TObject);
+    procedure HandleBluetoothButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleWiredButtonClick(Sender: TObject);
+    procedure HandleWiredButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleLanButtonClick(Sender: TObject);
+    procedure HandleLanButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleKeyboardButtonClick(Sender: TObject);
+    procedure HandleKeyboardButtonHover(Sender: TObject; Hovered: Boolean);
+    procedure HandleDisplayButtonClick(Sender: TObject);
+    procedure HandleDisplayButtonHover(Sender: TObject; Hovered: Boolean);
     procedure HandleAppletDismiss(Sender: TObject);
     procedure HandleSettingsDarkModeChange(Sender: TObject);
     procedure HandleSettingsClockFormatChange(Sender: TObject);
@@ -411,21 +411,21 @@ begin
   inherited Destroy();
 end;
 
-procedure TShellTopPanel.HandleLauncherButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleLauncherButtonClick(Sender: TObject);
 begin
   if FTrackingActive then
     DismissAllApplets();
   OnLauncherClicked();
 end;
 
-procedure TShellTopPanel.HandleShowDesktopButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleShowDesktopButtonClick(Sender: TObject);
 begin
   if FTrackingActive then
     DismissAllApplets();
   ToggleShowDesktop();
 end;
 
-procedure TShellTopPanel.HandleWorkspaceButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleWorkspaceButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakWorkspace then
     DismissAllApplets()
@@ -552,7 +552,7 @@ begin
   end;
 end;
 
-procedure TShellTopPanel.HandleVolumeButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleVolumeButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakVolume then
     DismissAllApplets()
@@ -560,13 +560,13 @@ begin
     ActivateApplet(pakVolume);
 end;
 
-procedure TShellTopPanel.HandleVolumeButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleVolumeButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakVolume) then
     ActivateApplet(pakVolume);
 end;
 
-procedure TShellTopPanel.HandleClockButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleClockButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakClock then
     DismissAllApplets()
@@ -574,13 +574,13 @@ begin
     ActivateApplet(pakClock);
 end;
 
-procedure TShellTopPanel.HandleClockButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleClockButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakClock) then
     ActivateApplet(pakClock);
 end;
 
-procedure TShellTopPanel.HandleSessionButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleSessionButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakSession then
     DismissAllApplets()
@@ -588,13 +588,13 @@ begin
     ActivateApplet(pakSession);
 end;
 
-procedure TShellTopPanel.HandleSessionButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleSessionButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakSession) then
     ActivateApplet(pakSession);
 end;
 
-procedure TShellTopPanel.HandleBatteryButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleBatteryButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakBattery then
     DismissAllApplets()
@@ -602,13 +602,13 @@ begin
     ActivateApplet(pakBattery);
 end;
 
-procedure TShellTopPanel.HandleBatteryButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleBatteryButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakBattery) then
     ActivateApplet(pakBattery);
 end;
 
-procedure TShellTopPanel.HandleBluetoothButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleBluetoothButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakBluetooth then
     DismissAllApplets()
@@ -616,13 +616,13 @@ begin
     ActivateApplet(pakBluetooth);
 end;
 
-procedure TShellTopPanel.HandleBluetoothButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleBluetoothButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakBluetooth) then
     ActivateApplet(pakBluetooth);
 end;
 
-procedure TShellTopPanel.HandleWiredButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleWiredButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakWired then
     DismissAllApplets()
@@ -630,13 +630,13 @@ begin
     ActivateApplet(pakWired);
 end;
 
-procedure TShellTopPanel.HandleWiredButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleWiredButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakWired) then
     ActivateApplet(pakWired);
 end;
 
-procedure TShellTopPanel.HandleLanButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleLanButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakLan then
     DismissAllApplets()
@@ -644,13 +644,13 @@ begin
     ActivateApplet(pakLan);
 end;
 
-procedure TShellTopPanel.HandleLanButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleLanButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakLan) then
     ActivateApplet(pakLan);
 end;
 
-procedure TShellTopPanel.HandleKeyboardButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleKeyboardButtonClick(Sender: TObject);
 begin
   if not Assigned(FKeyboardApplet) or not Assigned(FKeyboardApplet.Button) or not FKeyboardApplet.Button.Visible then Exit;
   if FActiveApplet = pakKeyboard then
@@ -659,14 +659,14 @@ begin
     ActivateApplet(pakKeyboard);
 end;
 
-procedure TShellTopPanel.HandleKeyboardButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleKeyboardButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if not Assigned(FKeyboardApplet) or not Assigned(FKeyboardApplet.Button) or not FKeyboardApplet.Button.Visible then Exit;
   if Hovered and FTrackingActive and (FActiveApplet <> pakKeyboard) then
     ActivateApplet(pakKeyboard);
 end;
 
-procedure TShellTopPanel.HandleDisplayButtonClick(Sender: TFtButton);
+procedure TShellTopPanel.HandleDisplayButtonClick(Sender: TObject);
 begin
   if FActiveApplet = pakDisplay then
     DismissAllApplets()
@@ -674,7 +674,7 @@ begin
     ActivateApplet(pakDisplay);
 end;
 
-procedure TShellTopPanel.HandleDisplayButtonHover(Sender: TFtButton; Hovered: Boolean);
+procedure TShellTopPanel.HandleDisplayButtonHover(Sender: TObject; Hovered: Boolean);
 begin
   if Hovered and FTrackingActive and (FActiveApplet <> pakDisplay) then
     ActivateApplet(pakDisplay);
@@ -883,7 +883,7 @@ begin
   FLauncherBtn.IsToggle := True;
   FLauncherBtn.Flat := True;
   FLauncherBtn.CornerRadius := 6.0;
-  FLauncherBtn.IconPosition := ftipLeft;
+  FLauncherBtn.IconPosition := ftbipLeft;
   FLauncherBtn.SetIconSize(22, 22);
   FLauncherBtn.IconGap := 6;
   FLauncherBtn.OnClick := @HandleLauncherButtonClick;
@@ -899,7 +899,7 @@ begin
     3, TOPPANEL_SHOW_DESKTOP_W, 32, '');
   FShowDesktopBtn.Flat := True;
   FShowDesktopBtn.CornerRadius := 6.0;
-  FShowDesktopBtn.IconPosition := ftipOnly;
+  FShowDesktopBtn.IconPosition := ftbipOnly;
   FShowDesktopBtn.SetIconSize(18, 18);
   FShowDesktopBtn.OnClick := @HandleShowDesktopButtonClick;
   FShowDesktopBtn.Visible := ShellSettings().ShowDesktopButton;

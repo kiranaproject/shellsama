@@ -120,7 +120,7 @@ type
     function ShouldShowTask(AWin: Cardinal): Boolean;
     function IsWindowMinimized(AWin: Cardinal): Boolean;
     function IsWindowMaximized(AWin: Cardinal): Boolean;
-    procedure HandleTaskButtonClick(Sender: TFtButton); virtual;
+    procedure HandleTaskButtonClick(Sender: TObject); virtual;
 
     // Window title, so a dock is identifiable in a window list.
     function WindowTitle(): string; virtual;
@@ -132,9 +132,9 @@ type
 
   private
     procedure BuildTaskMenu(var ATask: TTaskItem);
-    procedure HandleTaskMenuMinimize(Sender: TFtMenuItem);
-    procedure HandleTaskMenuMaximize(Sender: TFtMenuItem);
-    procedure HandleTaskMenuClose(Sender: TFtMenuItem);
+    procedure HandleTaskMenuMinimize(Sender: TObject);
+    procedure HandleTaskMenuMaximize(Sender: TObject);
+    procedure HandleTaskMenuClose(Sender: TObject);
   protected
     // Refreshes a window menu's captions from the window's current state. Captions
     // rather than Enabled, because the toolkit paints enabled and disabled items
@@ -372,10 +372,10 @@ begin
   inherited Destroy();
 end;
 
-procedure TShellTaskSurface.HandleTaskButtonClick(Sender: TFtButton);
+procedure TShellTaskSurface.HandleTaskButtonClick(Sender: TObject);
 begin
-  if Assigned(Sender) and (Sender.Tag <> 0) then
-    OnTaskClicked(Cardinal(Sender.Tag));
+  if Assigned(Sender) and (TFtButton(Sender).Tag <> 0) then
+    OnTaskClicked(Cardinal(TFtButton(Sender).Tag));
 end;
 
 // Builds the per-task context menu.
@@ -427,7 +427,7 @@ begin
   for i := 0 to AMenu.ItemCount - 1 do
   begin
     it := AMenu.Items[i];
-    if (it <> nil) and SameText(it.Caption, ACaption) then
+    if (it <> nil) and SameText(it.Text, ACaption) then
       Exit(it);
   end;
 end;
@@ -468,26 +468,26 @@ begin
   if Assigned(ATask.MenuMinimize) then
   begin
     if ATask.IsMinimized then
-      ATask.MenuMinimize.Caption := 'Restore'
+      ATask.MenuMinimize.Text := 'Restore'
     else
-      ATask.MenuMinimize.Caption := 'Minimize';
+      ATask.MenuMinimize.Text := 'Minimize';
   end;
 
   if Assigned(ATask.MenuMaximize) then
   begin
     if ATask.IsMaximized then
-      ATask.MenuMaximize.Caption := 'Restore'
+      ATask.MenuMaximize.Text := 'Restore'
     else
-      ATask.MenuMaximize.Caption := 'Maximize';
+      ATask.MenuMaximize.Text := 'Maximize';
   end;
 end;
 
-procedure TShellTaskSurface.HandleTaskMenuMinimize(Sender: TFtMenuItem);
+procedure TShellTaskSurface.HandleTaskMenuMinimize(Sender: TObject);
 var
   win: Cardinal;
 begin
   if not Assigned(Sender) then Exit;
-  win := Cardinal(Sender.Tag);
+  win := Cardinal(TFtMenuItem(Sender).Tag);
   // Re-read the state rather than trusting the cached flag: the window may have
   // been minimized or restored since the menu was built.
   if IsWindowMinimized(win) then
@@ -501,12 +501,12 @@ begin
   WindowActionPerformed(win);
 end;
 
-procedure TShellTaskSurface.HandleTaskMenuMaximize(Sender: TFtMenuItem);
+procedure TShellTaskSurface.HandleTaskMenuMaximize(Sender: TObject);
 var
   win: Cardinal;
 begin
   if not Assigned(Sender) then Exit;
-  win := Cardinal(Sender.Tag);
+  win := Cardinal(TFtMenuItem(Sender).Tag);
   // Toggle rather than trusting the cached flag: the window may have been
   // maximized or restored by its own titlebar since the menu was built.
   if IsWindowMaximized(win) then
@@ -517,12 +517,12 @@ begin
   WindowActionPerformed(win);
 end;
 
-procedure TShellTaskSurface.HandleTaskMenuClose(Sender: TFtMenuItem);
+procedure TShellTaskSurface.HandleTaskMenuClose(Sender: TObject);
 var
   win: Cardinal;
 begin
   if not Assigned(Sender) then Exit;
-  win := Cardinal(Sender.Tag);
+  win := Cardinal(TFtMenuItem(Sender).Tag);
   CloseWindow(win);
   WindowActionPerformed(win);
 end;
@@ -1517,7 +1517,7 @@ begin
       FTasks[i].Button := TFtButton.Create(FWindow, btnX, 3, btnW, 32, dispTitle);
       FTasks[i].Button.IsToggle := True;
       FTasks[i].Button.CornerRadius := 6.0;
-      FTasks[i].Button.Alignment := ftaLeft;
+      FTasks[i].Button.Alignment := fttaLeft;
       FTasks[i].Button.PaddingX := 8.0;
       FTasks[i].Button.Tag := PtrInt(FTasks[i].Window);
       FTasks[i].Button.OnClick := @HandleTaskButtonClick;
@@ -1525,8 +1525,8 @@ begin
     else
     begin
       FTasks[i].Button.SetBounds(btnX, 3, btnW, 32);
-      FTasks[i].Button.Caption := dispTitle;
-      FTasks[i].Button.Alignment := ftaLeft;
+      FTasks[i].Button.Text := dispTitle;
+      FTasks[i].Button.Alignment := fttaLeft;
       FTasks[i].Button.PaddingX := 8.0;
     end;
 

@@ -36,11 +36,11 @@ type
   FQueryBusy     : Boolean;
     FOnDismiss     : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleSliderChange(Sender: TFtSlider; Value: Double);
-    procedure HandleMuteClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleSliderChange(Sender: TObject; Value: Double);
+    procedure HandleMuteClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -90,12 +90,12 @@ type
     FLastClockSec  : Integer;
     FOnDismiss     : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandlePrevClick(Sender: TFtButton);
-    procedure HandleNextClick(Sender: TFtButton);
-    procedure HandlePlateMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandlePrevClick(Sender: TObject);
+    procedure HandleNextClick(Sender: TObject);
+    procedure HandlePlateMouseDown(Sender: TObject; X, Y, Button: Integer);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -128,13 +128,13 @@ type
     FMenu        : TFtPopupMenu;
     FIsOpen      : Boolean;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleSettings(Sender: TFtMenuItem);
-    procedure HandleLockScreen(Sender: TFtMenuItem);
-    procedure HandleSuspend(Sender: TFtMenuItem);
-    procedure HandleLogOut(Sender: TFtMenuItem);
-    procedure HandleRestart(Sender: TFtMenuItem);
-    procedure HandleShutDown(Sender: TFtMenuItem);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleSettings(Sender: TObject);
+    procedure HandleLockScreen(Sender: TObject);
+    procedure HandleSuspend(Sender: TObject);
+    procedure HandleLogOut(Sender: TObject);
+    procedure HandleRestart(Sender: TObject);
+    procedure HandleShutDown(Sender: TObject);
   public
     constructor Create(AParentWindow: TFtWindow; AX, AY, AW, AH: Integer; AGreeterMode: Boolean = False);
     destructor Destroy(); override;
@@ -169,10 +169,10 @@ type
     FQueryBusy        : Boolean;
     FOnDismiss        : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleSettingsClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleSettingsClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -226,10 +226,10 @@ type
     FQueryBusy     : Boolean;
     FOnDismiss     : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleSettingsClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleSettingsClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -285,11 +285,11 @@ type
     FQueryBusy     : Boolean;
     FOnDismiss     : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleToggleClick(Sender: TFtButton);
-    procedure HandleSettingsClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleToggleClick(Sender: TObject);
+    procedure HandleSettingsClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -347,11 +347,11 @@ type
     FQueryBusy       : Boolean;
     FOnDismiss       : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleToggleClick(Sender: TFtButton);
-    procedure HandleSettingsClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleToggleClick(Sender: TObject);
+    procedure HandleSettingsClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -412,12 +412,12 @@ type
     FQueryBusy        : Boolean;
     FOnDismiss        : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleSwitchClick(Sender: TFtButton);
-    procedure HandlePreferencesClick(Sender: TFtButton);
-    procedure HandleSettingsClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleSwitchClick(Sender: TObject);
+    procedure HandlePreferencesClick(Sender: TObject);
+    procedure HandleSettingsClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -484,12 +484,12 @@ type
     FQueryBusy          : Boolean;
     FOnDismiss          : TNotifyEvent;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandleExtendClick(Sender: TFtButton);
-    procedure HandleMirrorClick(Sender: TFtButton);
-    procedure HandleSettingsClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandleExtendClick(Sender: TObject);
+    procedure HandleMirrorClick(Sender: TObject);
+    procedure HandleSettingsClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -566,13 +566,13 @@ type
     FOnDismiss       : TNotifyEvent;
     FWindowRects     : array of TDesktopWindowRect;
 
-    procedure HandleButtonClick(Sender: TFtButton);
-    procedure HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandlePlateMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
-    procedure HandlePlateMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandlePlateMouseUp(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandlePlateMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
-    procedure HandlePopupWindowDismiss(Sender: TFtWindow);
+    procedure HandleButtonClick(Sender: TObject);
+    procedure HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandlePlateMouseMove(Sender: TObject; X, Y: Integer);
+    procedure HandlePlateMouseDown(Sender: TObject; X, Y, Button: Integer);
+    procedure HandlePlateMouseUp(Sender: TObject; X, Y, Button: Integer);
+    procedure HandlePlateMouseLeave(Sender: TObject; X, Y: Integer);
+    procedure HandlePopupWindowDismiss(Sender: TObject);
 
     procedure CreatePopupWindow();
     procedure DestroyPopupWindow();
@@ -981,7 +981,7 @@ begin
   FButton.Flat := True;
   FButton.IsToggle := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.OnClick := @HandleButtonClick;
 
@@ -1115,8 +1115,8 @@ begin
 
   isDark := IsDarkTheme();
 
-  FButton.Caption := '';
-  FButton.IconPosition := ftipOnly;
+  FButton.Text := '';
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
 
   if FIsMuted or (FCurVolume = 0) then
@@ -1163,9 +1163,9 @@ begin
       if Assigned(FMuteBtn) then
       begin
         if FIsMuted then
-          FMuteBtn.Caption := 'Unmute Audio'
+          FMuteBtn.Text := 'Unmute Audio'
         else
-          FMuteBtn.Caption := 'Mute Audio';
+          FMuteBtn.Text := 'Mute Audio';
       end;
     finally
       FIsUpdatingUI := False;
@@ -1173,7 +1173,7 @@ begin
   end;
 end;
 
-procedure TShellVolumeApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellVolumeApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
 begin
@@ -1183,18 +1183,18 @@ begin
   if isDark then
   begin
     // Dark mode plate and outline
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
     // White card background with subtle rounded border
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 end;
 
-procedure TShellVolumeApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellVolumeApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -1237,14 +1237,14 @@ begin
 
   // Volume text label
   FVolumeLabel := TFtLabel.Create(FPopupWindow, 16, 10, popW - 32, 18, 'Volume: ' + IntToStr(FCurVolume) + '%');
-  FVolumeLabel.Alignment := ftaLeft;
+  FVolumeLabel.Alignment := fttaLeft;
   if IsDarkTheme() then
     FVolumeLabel.SetColor(0.85, 0.88, 0.95)
   else
     FVolumeLabel.SetColor(0.12, 0.16, 0.23);
 
   // Volume slider
-  FVolumeSlider := TFtSlider.Create(FPopupWindow, 16, 32, popW - 32, 22, ftsoHorizontal);
+  FVolumeSlider := TFtSlider.Create(FPopupWindow, 16, 32, popW - 32, 22, ftoHorizontal);
   FVolumeSlider.SetRange(0.0, 100.0);
   FVolumeSlider.Step := 1.0;
   FVolumeSlider.Value := FCurVolume;
@@ -1343,18 +1343,18 @@ begin
   end;
 end;
 
-procedure TShellVolumeApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellVolumeApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
 
-procedure TShellVolumeApplet.HandleSliderChange(Sender: TFtSlider; Value: Double);
+procedure TShellVolumeApplet.HandleSliderChange(Sender: TObject; Value: Double);
 begin
   if FIsUpdatingUI then Exit;
   ApplyVolume(Round(Value));
 end;
 
-procedure TShellVolumeApplet.HandleMuteClick(Sender: TFtButton);
+procedure TShellVolumeApplet.HandleMuteClick(Sender: TObject);
 begin
   ToggleMute();
 end;
@@ -1406,9 +1406,9 @@ var
   tw: Double;
 begin
   Result := 146;
-  if Assigned(FButton) and (FButton.Caption <> '') and Assigned(ft_font_text_width) then
+  if Assigned(FButton) and (FButton.Text <> '') and Assigned(ft_font_text_width) then
   begin
-    tw := ft_font_text_width(nil, PChar(FButton.Caption));
+    tw := ft_font_text_width(nil, PChar(FButton.Text));
     if tw > 0.0 then
       Result := Round(tw) + 18; // 9px margin on left and right, matching other applets
   end;
@@ -1420,7 +1420,7 @@ begin
     FButton.SetBounds(AX, AY, AW, AH);
 end;
 
-procedure TShellClockApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellClockApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   nowDt: TDateTime;
   curYr, curMo, curDa: Word;
@@ -1450,12 +1450,12 @@ begin
   if isDark then
   begin
     // 1. Dark card plate + subtle outline
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 8.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 8.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 8.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 8.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
 
     // 2. Header background band (top clock area)
-    Canvas.DrawRoundedRect(1, 1, Sender.Width - 2, 65, 7.0, 36 / 255, 39 / 255, 58 / 255, 1.0);
-    Canvas.DrawLine(12, 66, Sender.Width - 12, 66, 1.0, 49 / 255, 50 / 255, 68 / 255, 0.80);
+    Canvas.DrawRoundedRect(1, 1, TFtDrawingArea(Sender).Width - 2, 65, 7.0, 36 / 255, 39 / 255, 58 / 255, 1.0);
+    Canvas.DrawLine(12, 66, TFtDrawingArea(Sender).Width - 12, 66, 1.0, 49 / 255, 50 / 255, 68 / 255, 0.80);
 
     // 3. Digital Clock in bright text
     timeStr := FormatDateTime('hh:nn:ss', nowDt);
@@ -1470,17 +1470,17 @@ begin
 
     // 5. Month & Year Title
     monthYearStr := FormatDateTime('mmmm yyyy', EncodeDate(FViewYear, FViewMonth, 1));
-    Canvas.DrawTextCentered(40, 73, Sender.Width - 80, 26, monthYearStr, 0.85, 0.88, 0.95);
+    Canvas.DrawTextCentered(40, 73, TFtDrawingArea(Sender).Width - 80, 26, monthYearStr, 0.85, 0.88, 0.95);
   end
   else
   begin
     // 1. White card plate + subtle slate border
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 8.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 8.0, 1.0, 0.82, 0.85, 0.90, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 8.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 8.0, 1.0, 0.82, 0.85, 0.90, 1.0);
 
     // 2. Header background band (subtle light tint for top clock area)
-    Canvas.DrawRoundedRect(1, 1, Sender.Width - 2, 65, 7.0, 0.97, 0.98, 0.99, 1.0);
-    Canvas.DrawLine(12, 66, Sender.Width - 12, 66, 1.0, 0.88, 0.91, 0.94, 1.0);
+    Canvas.DrawRoundedRect(1, 1, TFtDrawingArea(Sender).Width - 2, 65, 7.0, 0.97, 0.98, 0.99, 1.0);
+    Canvas.DrawLine(12, 66, TFtDrawingArea(Sender).Width - 12, 66, 1.0, 0.88, 0.91, 0.94, 1.0);
 
     // 3. Digital Clock in dark slate (large font if available)
     timeStr := FormatDateTime('hh:nn:ss', nowDt);
@@ -1495,7 +1495,7 @@ begin
 
     // 5. Month & Year Title in Navigation row (centered, click returns to Today)
     monthYearStr := FormatDateTime('mmmm yyyy', EncodeDate(FViewYear, FViewMonth, 1));
-    Canvas.DrawTextCentered(40, 73, Sender.Width - 80, 26, monthYearStr, 0.12, 0.16, 0.23);
+    Canvas.DrawTextCentered(40, 73, TFtDrawingArea(Sender).Width - 80, 26, monthYearStr, 0.12, 0.16, 0.23);
   end;
 
   // 6. Day of week names header
@@ -1604,7 +1604,7 @@ begin
   end;
 end;
 
-procedure TShellClockApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellClockApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -1681,7 +1681,7 @@ begin
   end;
 end;
 
-procedure TShellClockApplet.HandlePrevClick(Sender: TFtButton);
+procedure TShellClockApplet.HandlePrevClick(Sender: TObject);
 begin
   if FViewMonth <= 1 then
   begin
@@ -1695,7 +1695,7 @@ begin
     FPlate.Invalidate();
 end;
 
-procedure TShellClockApplet.HandleNextClick(Sender: TFtButton);
+procedure TShellClockApplet.HandleNextClick(Sender: TObject);
 begin
   if FViewMonth >= 12 then
   begin
@@ -1709,7 +1709,7 @@ begin
     FPlate.Invalidate();
 end;
 
-procedure TShellClockApplet.HandlePlateMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellClockApplet.HandlePlateMouseDown(Sender: TObject; X, Y, Button: Integer);
 var
   curY, curM, curD: Word;
 begin
@@ -1738,9 +1738,9 @@ begin
     if Assigned(FButton) then
     begin
       if SameText(ShellSettings().ClockFormat, '12h') then
-        FButton.Caption := FormatDateTime('ddd d mmm  h:nn am/pm', nowDt)
+        FButton.Text := FormatDateTime('ddd d mmm  h:nn am/pm', nowDt)
       else
-        FButton.Caption := FormatDateTime('ddd d mmm  hh:nn', nowDt);
+        FButton.Text := FormatDateTime('ddd d mmm  hh:nn', nowDt);
     end;
     if IsPopupOpen() and Assigned(FPlate) then
       FPlate.Invalidate();
@@ -1820,7 +1820,7 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellClockApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellClockApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
@@ -1839,7 +1839,7 @@ begin
   FButton.Flat := True;
   FButton.IsToggle := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   ApplyThemeStyle();
   FButton.OnClick := @HandleButtonClick;
@@ -1953,17 +1953,17 @@ begin
   end;
 end;
 
-procedure TShellSessionApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellSessionApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
 
-procedure TShellSessionApplet.HandleSettings(Sender: TFtMenuItem);
+procedure TShellSessionApplet.HandleSettings(Sender: TObject);
 begin
   ExecShellCmdAsync('configsama');
 end;
 
-procedure TShellSessionApplet.HandleLockScreen(Sender: TFtMenuItem);
+procedure TShellSessionApplet.HandleLockScreen(Sender: TObject);
 begin
   HidePopup();
   if Assigned(GlobalLockScreen) then
@@ -1972,7 +1972,7 @@ begin
     ExecShellCmdAsync('xdg-screensaver lock || loginctl lock-session || xflock4');
 end;
 
-procedure TShellSessionApplet.HandleSuspend(Sender: TFtMenuItem);
+procedure TShellSessionApplet.HandleSuspend(Sender: TObject);
 begin
   if FileExists('/usr/bin/exitsama') then
     ExecShellCmdAsync('/usr/bin/exitsama --suspend')
@@ -1980,7 +1980,7 @@ begin
     ExecShellCmdAsync('systemctl suspend');
 end;
 
-procedure TShellSessionApplet.HandleLogOut(Sender: TFtMenuItem);
+procedure TShellSessionApplet.HandleLogOut(Sender: TObject);
 begin
   if FileExists('/usr/bin/exitsama') then
     ExecShellCmdAsync('/usr/bin/exitsama --logout')
@@ -1988,7 +1988,7 @@ begin
     ExecShellCmdAsync('sessionsama --logout || loginctl terminate-user $USER || pkill -u $USER');
 end;
 
-procedure TShellSessionApplet.HandleRestart(Sender: TFtMenuItem);
+procedure TShellSessionApplet.HandleRestart(Sender: TObject);
 begin
   if FileExists('/usr/bin/exitsama') then
     ExecShellCmdAsync('/usr/bin/exitsama --reboot')
@@ -1996,7 +1996,7 @@ begin
     ExecShellCmdAsync('systemctl reboot');
 end;
 
-procedure TShellSessionApplet.HandleShutDown(Sender: TFtMenuItem);
+procedure TShellSessionApplet.HandleShutDown(Sender: TObject);
 begin
   if FileExists('/usr/bin/exitsama') then
     ExecShellCmdAsync('/usr/bin/exitsama --shutdown')
@@ -2024,7 +2024,7 @@ begin
   FButton.Flat := True;
   FButton.IsToggle := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.OnClick := @HandleButtonClick;
 
@@ -2150,13 +2150,13 @@ begin
   if FButton = nil then Exit;
 
   isDark := IsDarkTheme();
-  FButton.Caption := '';
-  FButton.IconPosition := ftipOnly;
+  FButton.Text := '';
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.SetIconSVG(GetBatteryIconSVG(FCurPercentage, FIsCharging, FIsBatteryPresent, isDark));
 end;
 
-procedure TShellBatteryApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellBatteryApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
   barX, barY, barW, barH: Integer;
@@ -2167,18 +2167,18 @@ begin
   isDark := IsDarkTheme();
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 
   barX := 16;
   barY := 34;
-  barW := Sender.Width - 32;
+  barW := TFtDrawingArea(Sender).Width - 32;
   barH := 10;
 
   if isDark then
@@ -2198,14 +2198,14 @@ begin
   end;
 end;
 
-procedure TShellBatteryApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellBatteryApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
     FOnDismiss(Self);
 end;
 
-procedure TShellBatteryApplet.HandleSettingsClick(Sender: TFtButton);
+procedure TShellBatteryApplet.HandleSettingsClick(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -2275,10 +2275,10 @@ begin
   FPlate.OnPaint := @HandlePlatePaint;
 
   FStatusLabel := TFtLabel.Create(FPopupWindow, 16, 10, popW - 32, 18, '');
-  FStatusLabel.Alignment := ftaLeft;
+  FStatusLabel.Alignment := fttaLeft;
 
   FPercentageLabel := TFtLabel.Create(FPopupWindow, 16, 48, popW - 32, 16, '');
-  FPercentageLabel.Alignment := ftaLeft;
+  FPercentageLabel.Alignment := fttaLeft;
 
   FSettingsBtn := TFtButton.Create(FPopupWindow, 16, 70, popW - 32, 24, 'Power Settings...');
   FSettingsBtn.Flat := True;
@@ -2343,7 +2343,7 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellBatteryApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellBatteryApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
@@ -2401,7 +2401,7 @@ begin
   FButton.Flat := True;
   FButton.IsToggle := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.OnClick := @HandleButtonClick;
 
@@ -2543,13 +2543,13 @@ begin
   if FButton = nil then Exit;
 
   isDark := IsDarkTheme();
-  FButton.Caption := '';
-  FButton.IconPosition := ftipOnly;
+  FButton.Text := '';
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.SetIconSVG(GetWiredIconSVG(FIsConnected, isDark));
 end;
 
-procedure TShellWiredApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellWiredApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
 begin
@@ -2558,24 +2558,24 @@ begin
   isDark := IsDarkTheme();
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 end;
 
-procedure TShellWiredApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellWiredApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
     FOnDismiss(Self);
 end;
 
-procedure TShellWiredApplet.HandleSettingsClick(Sender: TFtButton);
+procedure TShellWiredApplet.HandleSettingsClick(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -2648,10 +2648,10 @@ begin
   FPlate.OnPaint := @HandlePlatePaint;
 
   FStatusLabel := TFtLabel.Create(FPopupWindow, 16, 12, popW - 32, 18, '');
-  FStatusLabel.Alignment := ftaLeft;
+  FStatusLabel.Alignment := fttaLeft;
 
   FDetailsLabel := TFtLabel.Create(FPopupWindow, 16, 34, popW - 32, 16, '');
-  FDetailsLabel.Alignment := ftaLeft;
+  FDetailsLabel.Alignment := fttaLeft;
 
   FSettingsBtn := TFtButton.Create(FPopupWindow, 16, 58, popW - 32, 24, 'Wired Settings...');
   FSettingsBtn.Flat := True;
@@ -2716,7 +2716,7 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellWiredApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellWiredApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
@@ -2775,7 +2775,7 @@ begin
   FButton.Flat := True;
   FButton.IsToggle := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.OnClick := @HandleButtonClick;
 
@@ -2925,13 +2925,13 @@ begin
   if FButton = nil then Exit;
 
   isDark := IsDarkTheme();
-  FButton.Caption := '';
-  FButton.IconPosition := ftipOnly;
+  FButton.Text := '';
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.SetIconSVG(GetLanIconSVG(FIsConnected, FSignal, FIsEnabled, isDark));
 end;
 
-procedure TShellLanApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellLanApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
 begin
@@ -2940,29 +2940,29 @@ begin
   isDark := IsDarkTheme();
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 end;
 
-procedure TShellLanApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellLanApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
     FOnDismiss(Self);
 end;
 
-procedure TShellLanApplet.HandleToggleClick(Sender: TFtButton);
+procedure TShellLanApplet.HandleToggleClick(Sender: TObject);
 begin
   ToggleLan();
 end;
 
-procedure TShellLanApplet.HandleSettingsClick(Sender: TFtButton);
+procedure TShellLanApplet.HandleSettingsClick(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -3035,10 +3035,10 @@ begin
   FPlate.OnPaint := @HandlePlatePaint;
 
   FStatusLabel := TFtLabel.Create(FPopupWindow, 16, 12, popW - 32, 18, '');
-  FStatusLabel.Alignment := ftaLeft;
+  FStatusLabel.Alignment := fttaLeft;
 
   FDetailsLabel := TFtLabel.Create(FPopupWindow, 16, 34, popW - 32, 16, '');
-  FDetailsLabel.Alignment := ftaLeft;
+  FDetailsLabel.Alignment := fttaLeft;
 
   FToggleBtn := TFtButton.Create(FPopupWindow, 16, 62, 95, 26, 'Toggle Wi-Fi');
   FToggleBtn.Flat := True;
@@ -3109,7 +3109,7 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellLanApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellLanApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
@@ -3169,7 +3169,7 @@ begin
   FButton.Flat := True;
   FButton.IsToggle := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.OnClick := @HandleButtonClick;
 
@@ -3318,13 +3318,13 @@ begin
   if FButton = nil then Exit;
 
   isDark := IsDarkTheme();
-  FButton.Caption := '';
-  FButton.IconPosition := ftipOnly;
+  FButton.Text := '';
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.SetIconSVG(GetBluetoothIconSVG(FIsEnabled, FIsConnected, isDark));
 end;
 
-procedure TShellBluetoothApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellBluetoothApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
 begin
@@ -3333,29 +3333,29 @@ begin
   isDark := IsDarkTheme();
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 end;
 
-procedure TShellBluetoothApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellBluetoothApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
     FOnDismiss(Self);
 end;
 
-procedure TShellBluetoothApplet.HandleToggleClick(Sender: TFtButton);
+procedure TShellBluetoothApplet.HandleToggleClick(Sender: TObject);
 begin
   ToggleBluetooth();
 end;
 
-procedure TShellBluetoothApplet.HandleSettingsClick(Sender: TFtButton);
+procedure TShellBluetoothApplet.HandleSettingsClick(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -3428,10 +3428,10 @@ begin
   FPlate.OnPaint := @HandlePlatePaint;
 
   FStatusLabel := TFtLabel.Create(FPopupWindow, 16, 12, popW - 32, 18, '');
-  FStatusLabel.Alignment := ftaLeft;
+  FStatusLabel.Alignment := fttaLeft;
 
   FDetailsLabel := TFtLabel.Create(FPopupWindow, 16, 34, popW - 32, 16, '');
-  FDetailsLabel.Alignment := ftaLeft;
+  FDetailsLabel.Alignment := fttaLeft;
 
   FToggleBtn := TFtButton.Create(FPopupWindow, 16, 62, 95, 26, 'Toggle BT');
   FToggleBtn.Flat := True;
@@ -3502,7 +3502,7 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellBluetoothApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellBluetoothApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
@@ -3563,7 +3563,7 @@ begin
     FButton.IsToggle := True;
     FButton.Flat := True;
     FButton.CornerRadius := 6.0;
-    FButton.IconPosition := ftipOnly;
+    FButton.IconPosition := ftbipOnly;
     FButton.SetIconSize(18, 18);
     FButton.OnClick := @HandleButtonClick;
   end;
@@ -3786,8 +3786,8 @@ procedure TShellKeyboardApplet.UpdateUI();
 begin
   if Assigned(FButton) then
   begin
-    FButton.Caption := '';
-    FButton.IconPosition := ftipOnly;
+    FButton.Text := '';
+    FButton.IconPosition := ftbipOnly;
     FButton.SetIconSize(18, 18);
     FButton.SetIconSVG(GetKeyboardIconSVG(FCurrentLayout, IsDarkTheme()));
     FButton.Hint := 'Keyboard: ' + FEngineDisplayName;
@@ -3837,7 +3837,7 @@ begin
     FPopupWindow.Invalidate();
 end;
 
-procedure TShellKeyboardApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellKeyboardApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
 begin
@@ -3845,17 +3845,17 @@ begin
   isDark := IsDarkTheme();
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 end;
 
-procedure TShellKeyboardApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellKeyboardApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -3897,13 +3897,13 @@ begin
   FPlate.OnPaint := @HandlePlatePaint;
 
   FTitleLabel := TFtLabel.Create(FPopupWindow, 16, 10, popW - 32, 18, 'Keyboard & Input Method');
-  FTitleLabel.Alignment := ftaLeft;
+  FTitleLabel.Alignment := fttaLeft;
 
   FStatusLabel := TFtLabel.Create(FPopupWindow, 16, 32, popW - 32, 16, '');
-  FStatusLabel.Alignment := ftaLeft;
+  FStatusLabel.Alignment := fttaLeft;
 
   FDetailsLabel := TFtLabel.Create(FPopupWindow, 16, 50, popW - 32, 16, '');
-  FDetailsLabel.Alignment := ftaLeft;
+  FDetailsLabel.Alignment := fttaLeft;
 
   FSwitchBtn := TFtButton.Create(FPopupWindow, 16, 72, popW - 32, 24, 'Switch Input Method');
   FSwitchBtn.Flat := True;
@@ -3956,11 +3956,11 @@ begin
   if Assigned(FSwitchBtn) then
   begin
     if Pos('mozc', LowerCase(FCurrentEngine)) > 0 then
-      FSwitchBtn.Caption := 'Switch to English (US)'
+      FSwitchBtn.Text := 'Switch to English (US)'
     else if FHasMozc or FIsIbusActive then
-      FSwitchBtn.Caption := 'Switch to Mozc (Japanese)'
+      FSwitchBtn.Text := 'Switch to Mozc (Japanese)'
     else
-      FSwitchBtn.Caption := 'Switch Input Engine';
+      FSwitchBtn.Text := 'Switch Input Engine';
   end;
 end;
 
@@ -4005,23 +4005,23 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellKeyboardApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellKeyboardApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
 
-procedure TShellKeyboardApplet.HandleSwitchClick(Sender: TFtButton);
+procedure TShellKeyboardApplet.HandleSwitchClick(Sender: TObject);
 begin
   ToggleInputMethod();
 end;
 
-procedure TShellKeyboardApplet.HandlePreferencesClick(Sender: TFtButton);
+procedure TShellKeyboardApplet.HandlePreferencesClick(Sender: TObject);
 begin
   HidePopup();
   ExecShellCmdAsync('ibus-setup || configsama Keyboard');
 end;
 
-procedure TShellKeyboardApplet.HandleSettingsClick(Sender: TFtButton);
+procedure TShellKeyboardApplet.HandleSettingsClick(Sender: TObject);
 begin
   HidePopup();
   ExecShellCmdAsync('configsama Keyboard || configsama');
@@ -4092,7 +4092,7 @@ begin
     FButton.IsToggle := True;
     FButton.Flat := True;
     FButton.CornerRadius := 6.0;
-    FButton.IconPosition := ftipOnly;
+    FButton.IconPosition := ftbipOnly;
     FButton.SetIconSize(18, 18);
     FButton.OnClick := @HandleButtonClick;
   end;
@@ -4269,8 +4269,8 @@ procedure TShellDisplayApplet.UpdateUI();
 begin
   if Assigned(FButton) then
   begin
-    FButton.Caption := '';
-    FButton.IconPosition := ftipOnly;
+    FButton.Text := '';
+    FButton.IconPosition := ftbipOnly;
     FButton.SetIconSize(18, 18);
     FButton.SetIconSVG(GetDisplayIconSVG(FConnectedCount, IsDarkTheme()));
     if FConnectedCount > 1 then
@@ -4331,7 +4331,7 @@ begin
     FPopupWindow.Invalidate();
 end;
 
-procedure TShellDisplayApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellDisplayApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
 begin
@@ -4339,17 +4339,17 @@ begin
   isDark := IsDarkTheme();
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.80);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 1.0, 1.0, 1.0);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 1.0, 1.0, 1.0);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, 0.80, 0.84, 0.88, 1.0);
   end;
 end;
 
-procedure TShellDisplayApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellDisplayApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -4394,16 +4394,16 @@ begin
   FPlate.OnPaint := @HandlePlatePaint;
 
   FTitleLabel := TFtLabel.Create(FPopupWindow, 16, 10, popW - 32, 18, 'Displays & Monitors');
-  FTitleLabel.Alignment := ftaLeft;
+  FTitleLabel.Alignment := fttaLeft;
 
   FSummaryLabel := TFtLabel.Create(FPopupWindow, 16, 32, popW - 32, 16, '');
-  FSummaryLabel.Alignment := ftaLeft;
+  FSummaryLabel.Alignment := fttaLeft;
 
   FPrimaryLabel := TFtLabel.Create(FPopupWindow, 16, 50, popW - 32, 16, '');
-  FPrimaryLabel.Alignment := ftaLeft;
+  FPrimaryLabel.Alignment := fttaLeft;
 
   FSecondaryLabel := TFtLabel.Create(FPopupWindow, 16, 68, popW - 32, 16, '');
-  FSecondaryLabel.Alignment := ftaLeft;
+  FSecondaryLabel.Alignment := fttaLeft;
 
   FExtendBtn := TFtButton.Create(FPopupWindow, 16, 92, (popW - 38) div 2, 24, 'Extend');
   FExtendBtn.Flat := True;
@@ -4531,22 +4531,22 @@ begin
   Result := Assigned(FPopupWindow) and FPopupWindow.Visible;
 end;
 
-procedure TShellDisplayApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellDisplayApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
 
-procedure TShellDisplayApplet.HandleExtendClick(Sender: TFtButton);
+procedure TShellDisplayApplet.HandleExtendClick(Sender: TObject);
 begin
   ExtendDisplays();
 end;
 
-procedure TShellDisplayApplet.HandleMirrorClick(Sender: TFtButton);
+procedure TShellDisplayApplet.HandleMirrorClick(Sender: TObject);
 begin
   MirrorDisplays();
 end;
 
-procedure TShellDisplayApplet.HandleSettingsClick(Sender: TFtButton);
+procedure TShellDisplayApplet.HandleSettingsClick(Sender: TObject);
 begin
   HidePopup();
   ExecShellCmdAsync('configsama Displays || configsama');
@@ -4653,7 +4653,7 @@ begin
   FButton.IsToggle := True;
   FButton.Flat := True;
   FButton.CornerRadius := 6.0;
-  FButton.IconPosition := ftipOnly;
+  FButton.IconPosition := ftbipOnly;
   FButton.SetIconSize(18, 18);
   FButton.SetIconSVG(GetTaskViewIconSVG(isDark));
   FButton.OnClick := @HandleButtonClick;
@@ -4867,12 +4867,12 @@ begin
   end;
 end;
 
-procedure TShellWorkspaceApplet.HandleButtonClick(Sender: TFtButton);
+procedure TShellWorkspaceApplet.HandleButtonClick(Sender: TObject);
 begin
   TogglePopup();
 end;
 
-procedure TShellWorkspaceApplet.HandlePlateMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
+procedure TShellWorkspaceApplet.HandlePlateMouseMove(Sender: TObject; X, Y: Integer);
 var
   d: Integer;
 begin
@@ -4885,7 +4885,7 @@ begin
   end;
 end;
 
-procedure TShellWorkspaceApplet.HandlePlateMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellWorkspaceApplet.HandlePlateMouseDown(Sender: TObject; X, Y, Button: Integer);
 begin
   if Button = 1 then
     FMouseDownDesktop := DesktopAt(X, Y)
@@ -4893,7 +4893,7 @@ begin
     FMouseDownDesktop := -1;
 end;
 
-procedure TShellWorkspaceApplet.HandlePlateMouseUp(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellWorkspaceApplet.HandlePlateMouseUp(Sender: TObject; X, Y, Button: Integer);
 var
   clickedDesk: Integer;
 begin
@@ -4911,7 +4911,7 @@ begin
   FMouseDownDesktop := -1;
 end;
 
-procedure TShellWorkspaceApplet.HandlePlateMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
+procedure TShellWorkspaceApplet.HandlePlateMouseLeave(Sender: TObject; X, Y: Integer);
 begin
   if FHoveredDesktop <> -1 then
   begin
@@ -4921,7 +4921,7 @@ begin
   end;
 end;
 
-procedure TShellWorkspaceApplet.HandlePopupWindowDismiss(Sender: TFtWindow);
+procedure TShellWorkspaceApplet.HandlePopupWindowDismiss(Sender: TObject);
 begin
   HidePopup();
   if Assigned(FOnDismiss) then
@@ -5032,7 +5032,7 @@ begin
     FPlate.Invalidate();
 end;
 
-procedure TShellWorkspaceApplet.HandlePlatePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellWorkspaceApplet.HandlePlatePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
   cardW, cardH, cardGap, startX, startY, d, i: Integer;
@@ -5051,14 +5051,14 @@ begin
   // 1. Popup plate background and border
   if isDark then
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 10.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 10.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.70);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 10.0, 24 / 255, 25 / 255, 38 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 10.0, 1.0, 69 / 255, 71 / 255, 90 / 255, 0.70);
     Canvas.DrawText(20, 24, 'Virtual Desktops', 236 / 255, 239 / 255, 244 / 255);
   end
   else
   begin
-    Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 10.0, 248 / 255, 250 / 255, 252 / 255, 0.98);
-    Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 10.0, 1.0, 203 / 255, 213 / 255, 225 / 255, 0.90);
+    Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 10.0, 248 / 255, 250 / 255, 252 / 255, 0.98);
+    Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 10.0, 1.0, 203 / 255, 213 / 255, 225 / 255, 0.90);
     Canvas.DrawText(20, 24, 'Virtual Desktops', 15 / 255, 23 / 255, 42 / 255);
   end;
 

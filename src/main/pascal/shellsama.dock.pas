@@ -109,9 +109,9 @@ type
     procedure FreeEntries();
     function DotWidth(): Double;
     function IndexOfKey(const AAppKey: string): Integer;
-    procedure HandleEntryClick(Sender: TFtButton);
-    procedure HandleEntryMenuNewWindow(Sender: TFtMenuItem);
-    procedure HandleEntryMenuPin(Sender: TFtMenuItem);
+    procedure HandleEntryClick(Sender: TObject);
+    procedure HandleEntryMenuNewWindow(Sender: TObject);
+    procedure HandleEntryMenuPin(Sender: TObject);
     procedure UpdateEntryMenu(AIndex: Integer);
     procedure UpdateEntryMenuStates();
     procedure HandlePreviewActivate(AWindow: Cardinal);
@@ -126,7 +126,7 @@ type
     // Wheel over the dock: buttons 4 and 5 are vertical, 6 and 7 horizontal. The
     // toolkit forwards wheel events from child buttons up to the window, so this sees
     // them wherever the pointer is over an icon.
-    procedure HandleDockMouseDown(Sender: TFtWindow; AX, AY, AButton: Integer);
+    procedure HandleDockMouseDown(Sender: TObject; AX, AY, AButton: Integer);
     // Brings the per-window pixmaps in line with the running windows. Runs on the panel
     // timer, because the toolkit's event loop drops events for windows it does not own,
     // so the dock cannot subscribe to their ConfigureNotify.
@@ -951,7 +951,7 @@ begin
   Result := FMaxScroll;
 end;
 
-procedure TShellDock.HandleDockMouseDown(Sender: TFtWindow; AX, AY, AButton: Integer);
+procedure TShellDock.HandleDockMouseDown(Sender: TObject; AX, AY, AButton: Integer);
 const
   WHEEL_STEP = 54;   // one icon plus one gap
 begin
@@ -1394,14 +1394,14 @@ begin
       FEntries[i].Button.StyleClass := DOCK_ICON_STYLE_CLASS;
       // A tooltip per icon is redundant: the icon is the label.
       FEntries[i].Button.ShowHint := False;
-      FEntries[i].Button.IconPosition := ftipOnly;
+      FEntries[i].Button.IconPosition := ftbipOnly;
       FEntries[i].Button.OnClick := @HandleEntryClick;
     end
     else
       FEntries[i].Button.SetBounds(x, y, btnSize, btnSize);
 
     FEntries[i].Button.Tag := i;
-    FEntries[i].Button.Caption := FEntries[i].Title;
+    FEntries[i].Button.Text := FEntries[i].Title;
 
     UpdateEntryMenu(i);
 
@@ -1502,15 +1502,15 @@ end;
 
 // ---------------------------------------------------------------- interaction
 
-procedure TShellDock.HandleEntryClick(Sender: TFtButton);
+procedure TShellDock.HandleEntryClick(Sender: TObject);
 var
   idx: Integer;
 begin
   if Sender = nil then Exit;
-  idx := Integer(Sender.Tag);
+  idx := Integer(TFtButton(Sender).Tag);
   if (idx < 0) or (idx >= Length(FEntries)) then Exit;
 
-  Sender.Toggled := False;
+  TFtButton(Sender).Toggled := False;
 
   // Several windows: let the user pick one. One window: activate or minimize. None: launch.
   if Length(FEntries[idx].Windows) > 1 then
@@ -1676,11 +1676,11 @@ begin
   // than trusting a cached flag: the menu is built at the moment of the right-click.
   item := FindWindowAction(menu, 'Minimize');
   if (item <> nil) and IsWindowMinimized(AWindow) then
-    item.Caption := 'Restore';
+    item.Text := 'Restore';
 
   item := FindWindowAction(menu, 'Maximize');
   if (item <> nil) and IsWindowMaximized(AWindow) then
-    item.Caption := 'Restore';
+    item.Text := 'Restore';
 end;
 
 procedure TShellDock.HandlePreviewActivate(AWindow: Cardinal);
@@ -1725,25 +1725,25 @@ begin
         FEntries[AIndex].MenuNewWindow.Tag := AIndex;
 
       if IsWindowMinimized(win) then
-        FEntries[AIndex].MenuMinimize.Caption := 'Restore'
+        FEntries[AIndex].MenuMinimize.Text := 'Restore'
       else
-        FEntries[AIndex].MenuMinimize.Caption := 'Minimize';
+        FEntries[AIndex].MenuMinimize.Text := 'Minimize';
 
       if Assigned(FEntries[AIndex].MenuMaximize) then
       begin
         if IsWindowMaximized(win) then
-          FEntries[AIndex].MenuMaximize.Caption := 'Restore'
+          FEntries[AIndex].MenuMaximize.Text := 'Restore'
         else
-          FEntries[AIndex].MenuMaximize.Caption := 'Maximize';
+          FEntries[AIndex].MenuMaximize.Text := 'Maximize';
       end;
 
       if Assigned(FEntries[AIndex].MenuPin) then
       begin
         FEntries[AIndex].MenuPin.Tag := AIndex;
         if FEntries[AIndex].Pinned and hasDesktop then
-          FEntries[AIndex].MenuPin.Caption := 'Unpin from dock'
+          FEntries[AIndex].MenuPin.Text := 'Unpin from dock'
         else if hasDesktop then
-          FEntries[AIndex].MenuPin.Caption := 'Pin to dock';
+          FEntries[AIndex].MenuPin.Text := 'Pin to dock';
       end;
     end
     else
@@ -1764,11 +1764,11 @@ begin
 
       FEntries[AIndex].MenuMinimize := FindWindowAction(FEntries[AIndex].Menu, 'Minimize');
       if (FEntries[AIndex].MenuMinimize <> nil) and IsWindowMinimized(win) then
-        FEntries[AIndex].MenuMinimize.Caption := 'Restore';
+        FEntries[AIndex].MenuMinimize.Text := 'Restore';
 
       FEntries[AIndex].MenuMaximize := FindWindowAction(FEntries[AIndex].Menu, 'Maximize');
       if (FEntries[AIndex].MenuMaximize <> nil) and IsWindowMaximized(win) then
-        FEntries[AIndex].MenuMaximize.Caption := 'Restore';
+        FEntries[AIndex].MenuMaximize.Text := 'Restore';
 
       FEntries[AIndex].MenuClose := FindWindowAction(FEntries[AIndex].Menu, 'Close');
 
@@ -1827,9 +1827,9 @@ begin
       begin
         FEntries[AIndex].MenuPin.Tag := AIndex;
         if FEntries[AIndex].Pinned and hasDesktop then
-          FEntries[AIndex].MenuPin.Caption := 'Unpin from dock'
+          FEntries[AIndex].MenuPin.Text := 'Unpin from dock'
         else if hasDesktop then
-          FEntries[AIndex].MenuPin.Caption := 'Pin to dock';
+          FEntries[AIndex].MenuPin.Text := 'Pin to dock';
       end
       else if hasDesktop then
       begin
@@ -1861,23 +1861,23 @@ begin
     UpdateEntryMenu(i);
 end;
 
-procedure TShellDock.HandleEntryMenuNewWindow(Sender: TFtMenuItem);
+procedure TShellDock.HandleEntryMenuNewWindow(Sender: TObject);
 var
   idx: Integer;
 begin
   if Sender = nil then Exit;
-  idx := Sender.Tag;
+  idx := TFtMenuItem(Sender).Tag;
   if (idx < 0) or (idx >= Length(FEntries)) then Exit;
 
   FDockApps.Launch(FEntries[idx].AppKey);
 end;
 
-procedure TShellDock.HandleEntryMenuPin(Sender: TFtMenuItem);
+procedure TShellDock.HandleEntryMenuPin(Sender: TObject);
 var
   idx: Integer;
 begin
   if Sender = nil then Exit;
-  idx := Sender.Tag;
+  idx := TFtMenuItem(Sender).Tag;
   if (idx < 0) or (idx >= Length(FEntries)) then Exit;
 
   if FDockApps.IsPinned(FEntries[idx].AppKey) then

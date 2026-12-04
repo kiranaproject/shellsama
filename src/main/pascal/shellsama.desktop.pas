@@ -32,12 +32,12 @@ type
 
     procedure SetupWindow();
     procedure SetupContextMenu();
-    procedure HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandleMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandleChangeWallpaperClick(Sender: TFtMenuItem);
-    procedure HandleStyleModeClick(Sender: TFtMenuItem);
-    procedure HandleOpenTerminalClick(Sender: TFtMenuItem);
-    procedure HandleOpenSettingsClick(Sender: TFtMenuItem);
+    procedure HandlePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandleMouseDown(Sender: TObject; X, Y, Button: Integer);
+    procedure HandleChangeWallpaperClick(Sender: TObject);
+    procedure HandleStyleModeClick(Sender: TObject);
+    procedure HandleOpenTerminalClick(Sender: TObject);
+    procedure HandleOpenSettingsClick(Sender: TObject);
     procedure HandleSettingsWallpaperChange(Sender: TObject);
     procedure SetWallpaperInternal(const APath: string; AMode: TWallpaperMode; ASave: Boolean = True);
     procedure LoadConfig();
@@ -186,7 +186,7 @@ begin
     FWindow.ContextMenuHandle := FContextMenu.Handle;
 end;
 
-procedure TShellDesktop.HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellDesktop.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   sw, sh, bw, bh: Integer;
   scale: Double;
@@ -268,16 +268,16 @@ begin
   end;
 end;
 
-procedure TShellDesktop.HandleMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellDesktop.HandleMouseDown(Sender: TObject; X, Y, Button: Integer);
 begin
   // Right-click context menu popup is handled natively by ContextMenuHandle binding.
   // Fallback to manual Show if context menu handle is somehow unbound.
   if (Button = 3) and Assigned(FContextMenu) and
-     (Assigned(Sender) and (Sender.ContextMenuHandle = nil)) then
+     (Assigned(Sender) and (TFtDrawingArea(Sender).ContextMenuHandle = nil)) then
     FContextMenu.Show(X, Y);
 end;
 
-procedure TShellDesktop.HandleChangeWallpaperClick(Sender: TFtMenuItem);
+procedure TShellDesktop.HandleChangeWallpaperClick(Sender: TObject);
 var
   chosenFile: string;
 begin
@@ -293,13 +293,13 @@ begin
     SetWallpaper(chosenFile, FWallpaperMode);
 end;
 
-procedure TShellDesktop.HandleStyleModeClick(Sender: TFtMenuItem);
+procedure TShellDesktop.HandleStyleModeClick(Sender: TObject);
 begin
   if Assigned(Sender) then
-    SetWallpaperMode(TWallpaperMode(Sender.Tag));
+    SetWallpaperMode(TWallpaperMode(TFtMenuItem(Sender).Tag));
 end;
 
-procedure TShellDesktop.HandleOpenTerminalClick(Sender: TFtMenuItem);
+procedure TShellDesktop.HandleOpenTerminalClick(Sender: TObject);
 var
   pid: pid_t;
 begin
@@ -312,7 +312,7 @@ begin
   end;
 end;
 
-procedure TShellDesktop.HandleOpenSettingsClick(Sender: TFtMenuItem);
+procedure TShellDesktop.HandleOpenSettingsClick(Sender: TObject);
 var
   pid: pid_t;
 begin

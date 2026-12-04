@@ -92,8 +92,8 @@ begin
   // 1. Launcher button on the left
   AssertNotNull('Launcher button must be created', FPanel.LauncherWidget);
   AssertTrue('Launcher button must be flat (borderless when idle)', FPanel.LauncherWidget.Flat);
-  AssertEquals('Launcher button caption must be Find', 'Find', FPanel.LauncherWidget.Caption);
-  AssertEquals('Launcher button icon position must be ftipLeft', Ord(ftipLeft), Ord(FPanel.LauncherWidget.IconPosition));
+  AssertEquals('Launcher button caption must be Find', 'Find', FPanel.LauncherWidget.Text);
+  AssertEquals('Launcher button icon position must be ftbipLeft', Ord(ftbipLeft), Ord(FPanel.LauncherWidget.IconPosition));
   FPanel.LauncherWidget.GetIconSize(iconW, iconH);
   AssertEquals('Launcher button icon width must be 22', 22, iconW);
   AssertEquals('Launcher button icon height must be 22', 22, iconH);
@@ -185,7 +185,7 @@ begin
   // UpdateClock should run without exception
   FPanel.UpdateClock();
   AssertNotNull('Clock widget still valid', FPanel.ClockWidget);
-  AssertTrue('Clock button caption must not end with ellipsis', Pos('...', FPanel.ClockApplet.Button.Caption) = 0);
+  AssertTrue('Clock button caption must not end with ellipsis', Pos('...', FPanel.ClockApplet.Button.Text) = 0);
   AssertEquals('Clock button gap to Session must be TOPPANEL_GAP (4px)',
     4, FPanel.SessionApplet.Button.X - (FPanel.ClockApplet.Button.X + FPanel.ClockApplet.Button.Width));
   AssertEquals('Clock button gap to Volume must be TOPPANEL_GAP (4px)',

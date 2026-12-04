@@ -127,11 +127,11 @@ type
     // same actions as the task list, from one implementation.
     FOnBuildTileMenu: TPreviewBuildTileMenu;
 
-    procedure HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandleMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandleMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
-    procedure HandleMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
-    procedure HandleDismiss(Sender: TFtWindow);
+    procedure HandlePaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandleMouseDown(Sender: TObject; X, Y, Button: Integer);
+    procedure HandleMouseMove(Sender: TObject; X, Y: Integer);
+    procedure HandleMouseLeave(Sender: TObject; X, Y: Integer);
+    procedure HandleDismiss(Sender: TObject);
     // Right-click on a tile: build the menu for that window and pop it up at the pointer.
     procedure HandleTileMenu(AIndex, AButton, AX, AY: Integer);
     procedure ReleaseTileMenu();
@@ -522,7 +522,7 @@ begin
     FArea.Invalidate();
 end;
 
-procedure TShellPreviewPopup.HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellPreviewPopup.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   i: Integer;
   r, t: TPreviewRect;
@@ -565,8 +565,8 @@ begin
   end;
 
   // 1. Draw solid popup menu plate and border outline (6.0px radius matching menu theme)
-  Canvas.DrawRoundedRect(0, 0, Sender.Width, Sender.Height, 6.0, bgR, bgG, bgB, 1.0);
-  Canvas.DrawRoundedRectOutline(0, 0, Sender.Width, Sender.Height, 6.0, 1.0, bdR, bdG, bdB, 1.0);
+  Canvas.DrawRoundedRect(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, bgR, bgG, bgB, 1.0);
+  Canvas.DrawRoundedRectOutline(0, 0, TFtDrawingArea(Sender).Width, TFtDrawingArea(Sender).Height, 6.0, 1.0, bdR, bdG, bdB, 1.0);
 
   // 2. Draw thumbnail sheet
   if Assigned(FSheet) then
@@ -594,7 +594,7 @@ begin
   end;
 end;
 
-procedure TShellPreviewPopup.HandleMouseDown(Sender: TFtDrawingArea;
+procedure TShellPreviewPopup.HandleMouseDown(Sender: TObject;
   X, Y, Button: Integer);
 var
   idx: Integer;
@@ -625,7 +625,7 @@ begin
   end;
 end;
 
-procedure TShellPreviewPopup.HandleMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
+procedure TShellPreviewPopup.HandleMouseMove(Sender: TObject; X, Y: Integer);
 var
   idx: Integer;
 begin
@@ -637,7 +637,7 @@ begin
     FArea.Invalidate();
 end;
 
-procedure TShellPreviewPopup.HandleMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
+procedure TShellPreviewPopup.HandleMouseLeave(Sender: TObject; X, Y: Integer);
 begin
   if FHover < 0 then Exit;
   FHover := -1;
@@ -683,7 +683,7 @@ begin
   FTileMenu.Show(AX, AY);
 end;
 
-procedure TShellPreviewPopup.HandleDismiss(Sender: TFtWindow);
+procedure TShellPreviewPopup.HandleDismiss(Sender: TObject);
 begin
   Close();
   if Assigned(FOnDismiss) then

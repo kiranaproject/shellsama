@@ -305,13 +305,13 @@ begin
       // A separator comes back from ftpas with the caption '-'. Check it explicitly
       // rather than skipping anything that is not one of the three actions, so a
       // fourth real action would fail the count instead of being filtered away.
-      if (item = nil) or (item.Caption = '') then Continue;
-      if item.Caption = '-' then
+      if (item = nil) or (item.Text = '') then Continue;
+      if item.Text = '-' then
       begin
         captions.Add('<separator>');
         Continue;
       end;
-      captions.Add(item.Caption);
+      captions.Add(item.Text);
     end;
 
     // Minimize, Maximize, separator, Close: the same shape the task list menu has.
@@ -343,7 +343,7 @@ begin
       item := menu.Items[0];
     AssertNotNull('a first item exists', item);
     AssertEquals('a window that does not exist is not called minimized',
-                 'Minimize', item.Caption);
+                 'Minimize', item.Text);
 
     // A zero window must not build anything at all.
     menu.Clear();
@@ -551,8 +551,8 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item <> nil) and (item.Caption <> '') then
-        captions.Add(item.Caption);
+      if (item <> nil) and (item.Text <> '') then
+        captions.Add(item.Text);
     end;
     AssertEquals('Zero windows has no Minimize action', -1, captions.IndexOf('Minimize'));
     AssertEquals('Zero windows has no Maximize action', -1, captions.IndexOf('Maximize'));
@@ -567,11 +567,11 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item = nil) or (item.Caption = '') then Continue;
-      if item.Caption = '-' then
+      if (item = nil) or (item.Text = '') then Continue;
+      if item.Text = '-' then
         captions.Add('<separator>')
       else
-        captions.Add(item.Caption);
+        captions.Add(item.Text);
     end;
 
     AssertTrue('Single window has Minimize: ' + captions.CommaText, captions.IndexOf('Minimize') >= 0);
@@ -587,8 +587,8 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item <> nil) and (item.Caption <> '') then
-        captions.Add(item.Caption);
+      if (item <> nil) and (item.Text <> '') then
+        captions.Add(item.Text);
     end;
     AssertEquals('Multiple windows has no Minimize on dock icon', -1, captions.IndexOf('Minimize'));
     AssertEquals('Multiple windows has no Maximize on dock icon', -1, captions.IndexOf('Maximize'));
@@ -601,11 +601,11 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item = nil) or (item.Caption = '') then Continue;
-      if item.Caption = '-' then
+      if (item = nil) or (item.Text = '') then Continue;
+      if item.Text = '-' then
         captions.Add('<separator>')
       else
-        captions.Add(item.Caption);
+        captions.Add(item.Text);
     end;
     AssertTrue('Window actions restored for single window: ' + captions.CommaText, captions.IndexOf('Minimize') >= 0);
   finally
@@ -634,8 +634,8 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item <> nil) and (item.Caption <> '') and (item.Caption <> '-') then
-        captions.Add(item.Caption);
+      if (item <> nil) and (item.Text <> '') and (item.Text <> '-') then
+        captions.Add(item.Text);
     end;
     AssertTrue('Zero windows offers New Window: ' + captions.CommaText, captions.IndexOf('New Window') >= 0);
     AssertEquals('Zero windows has no Minimize', -1, captions.IndexOf('Minimize'));
@@ -647,8 +647,8 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item <> nil) and (item.Caption <> '') and (item.Caption <> '-') then
-        captions.Add(item.Caption);
+      if (item <> nil) and (item.Text <> '') and (item.Text <> '-') then
+        captions.Add(item.Text);
     end;
     AssertTrue('Single window offers New Window: ' + captions.CommaText, captions.IndexOf('New Window') >= 0);
     AssertTrue('Single window offers Minimize: ' + captions.CommaText, captions.IndexOf('Minimize') >= 0);
@@ -661,8 +661,8 @@ begin
     for i := 0 to menu.ItemCount - 1 do
     begin
       item := menu.Items[i];
-      if (item <> nil) and (item.Caption <> '') and (item.Caption <> '-') then
-        captions.Add(item.Caption);
+      if (item <> nil) and (item.Text <> '') and (item.Text <> '-') then
+        captions.Add(item.Text);
     end;
     AssertTrue('Multiple windows offers New Window: ' + captions.CommaText, captions.IndexOf('New Window') >= 0);
     AssertEquals('Multiple windows has no Minimize', -1, captions.IndexOf('Minimize'));

@@ -159,8 +159,8 @@ end;
 
 procedure TAppletsTest.TestVolumeAppletGlyphsAndMute();
 begin
-  // Button icon position must be ftipOnly for centered vector icon
-  AssertEquals('Volume button icon position must be ftipOnly', Ord(ftipOnly), Ord(FVolumeApplet.Button.IconPosition));
+  // Button icon position must be ftbipOnly for centered vector icon
+  AssertEquals('Volume button icon position must be ftbipOnly', Ord(ftbipOnly), Ord(FVolumeApplet.Button.IconPosition));
 
   // Muted state -> vikMuted
   FVolumeApplet.SetVolumeState(75, True);
@@ -218,7 +218,7 @@ begin
 
   // UpdateClock should set caption
   FClockApplet.UpdateClock();
-  AssertTrue('Clock button should display time', Length(FClockApplet.Button.Caption) > 0);
+  AssertTrue('Clock button should display time', Length(FClockApplet.Button.Text) > 0);
 
   // Open popup
   FClockApplet.ShowPopup();
@@ -242,20 +242,20 @@ procedure TAppletsTest.TestSessionAppletCreationAndMenu();
 begin
   AssertNotNull('Session applet must be created', FSessionApplet);
   AssertNotNull('Session button must be created', FSessionApplet.Button);
-  AssertEquals('Session button icon position must be ftipOnly', Ord(ftipOnly), Ord(FSessionApplet.Button.IconPosition));
+  AssertEquals('Session button icon position must be ftbipOnly', Ord(ftbipOnly), Ord(FSessionApplet.Button.IconPosition));
 
   AssertNotNull('Session popup menu must be created', FSessionApplet.Menu);
   AssertEquals('Session menu should contain 8 items', 8, FSessionApplet.Menu.ItemCount);
 
   // Verify key menu items
-  AssertEquals('Item 0 should be System Settings...', 'System Settings...', FSessionApplet.Menu.Items[0].Caption);
+  AssertEquals('Item 0 should be System Settings...', 'System Settings...', FSessionApplet.Menu.Items[0].Text);
   // Item 1 is separator
-  AssertEquals('Item 2 should be Lock Screen', 'Lock Screen', FSessionApplet.Menu.Items[2].Caption);
-  AssertEquals('Item 3 should be Suspend', 'Suspend', FSessionApplet.Menu.Items[3].Caption);
-  AssertEquals('Item 4 should be Log Out...', 'Log Out...', FSessionApplet.Menu.Items[4].Caption);
+  AssertEquals('Item 2 should be Lock Screen', 'Lock Screen', FSessionApplet.Menu.Items[2].Text);
+  AssertEquals('Item 3 should be Suspend', 'Suspend', FSessionApplet.Menu.Items[3].Text);
+  AssertEquals('Item 4 should be Log Out...', 'Log Out...', FSessionApplet.Menu.Items[4].Text);
   // Item 5 is separator
-  AssertEquals('Item 6 should be Restart...', 'Restart...', FSessionApplet.Menu.Items[6].Caption);
-  AssertEquals('Item 7 should be Shut Down...', 'Shut Down...', FSessionApplet.Menu.Items[7].Caption);
+  AssertEquals('Item 6 should be Restart...', 'Restart...', FSessionApplet.Menu.Items[6].Text);
+  AssertEquals('Item 7 should be Shut Down...', 'Shut Down...', FSessionApplet.Menu.Items[7].Text);
 end;
 
 procedure TAppletsTest.TestSessionAppletBounds();
@@ -271,7 +271,7 @@ procedure TAppletsTest.TestBatteryAppletCreationAndGlyphs();
 begin
   AssertNotNull('Battery applet must be created', FBatteryApplet);
   AssertNotNull('Battery button must be created', FBatteryApplet.Button);
-  AssertEquals('Battery button icon position must be ftipOnly', Ord(ftipOnly), Ord(FBatteryApplet.Button.IconPosition));
+  AssertEquals('Battery button icon position must be ftbipOnly', Ord(ftbipOnly), Ord(FBatteryApplet.Button.IconPosition));
   AssertFalse('Battery popup should start closed', FBatteryApplet.IsPopupOpen());
 
   // Test state simulation via SetBatteryState
@@ -318,7 +318,7 @@ procedure TAppletsTest.TestWiredAppletCreationAndGlyphs();
 begin
   AssertNotNull('Wired applet must be created', FWiredApplet);
   AssertNotNull('Wired button must be created', FWiredApplet.Button);
-  AssertEquals('Wired button icon position must be ftipOnly', Ord(ftipOnly), Ord(FWiredApplet.Button.IconPosition));
+  AssertEquals('Wired button icon position must be ftbipOnly', Ord(ftbipOnly), Ord(FWiredApplet.Button.IconPosition));
   AssertFalse('Wired popup should start closed', FWiredApplet.IsPopupOpen());
 
   // Test state simulation
@@ -361,7 +361,7 @@ procedure TAppletsTest.TestLanAppletCreationAndGlyphs();
 begin
   AssertNotNull('LAN applet must be created', FLanApplet);
   AssertNotNull('LAN button must be created', FLanApplet.Button);
-  AssertEquals('LAN button icon position must be ftipOnly', Ord(ftipOnly), Ord(FLanApplet.Button.IconPosition));
+  AssertEquals('LAN button icon position must be ftbipOnly', Ord(ftbipOnly), Ord(FLanApplet.Button.IconPosition));
   AssertFalse('LAN popup should start closed', FLanApplet.IsPopupOpen());
 
   // Test state simulation
@@ -409,7 +409,7 @@ procedure TAppletsTest.TestBluetoothAppletCreationAndGlyphs();
 begin
   AssertNotNull('Bluetooth applet must be created', FBluetoothApplet);
   AssertNotNull('Bluetooth button must be created', FBluetoothApplet.Button);
-  AssertEquals('Bluetooth button icon position must be ftipOnly', Ord(ftipOnly), Ord(FBluetoothApplet.Button.IconPosition));
+  AssertEquals('Bluetooth button icon position must be ftbipOnly', Ord(ftbipOnly), Ord(FBluetoothApplet.Button.IconPosition));
   AssertFalse('Bluetooth popup should start closed', FBluetoothApplet.IsPopupOpen());
 
   // Test state simulation
@@ -507,7 +507,7 @@ begin
   AssertNotNull('Settings button created', FKeyboardApplet.SettingsButton);
 
   AssertEquals('Status label shows display name', 'English (US)', FKeyboardApplet.StatusLabel.Text);
-  AssertTrue('Switch button text mentions Mozc', Pos('Mozc', FKeyboardApplet.SwitchButton.Caption) > 0);
+  AssertTrue('Switch button text mentions Mozc', Pos('Mozc', FKeyboardApplet.SwitchButton.Text) > 0);
 
   // 2. Hide popup
   FKeyboardApplet.HidePopup();

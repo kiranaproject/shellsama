@@ -68,15 +68,15 @@ type
 
     procedure SetupUI(); virtual;
     procedure UpdateControlPositions(); virtual;
-    procedure HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas); virtual;
-    procedure HandleDrawingAreaMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer); virtual;
-    procedure HandleWindowKey(Sender: TFtWindow; AKey: LongWord; AIsDown: Boolean); virtual;
-    procedure HandlePasswordSubmit(Sender: TFtWidget; const AText: string); virtual;
-    procedure HandleUnlockClick(Sender: TFtButton); virtual;
-    procedure HandleCancelClick(Sender: TFtButton); virtual;
-    procedure HandleSuspendClick(Sender: TFtButton); virtual;
-    procedure HandleRestartClick(Sender: TFtButton); virtual;
-    procedure HandleShutDownClick(Sender: TFtButton); virtual;
+    procedure HandlePaint(Sender: TObject; Canvas: TFtCanvas); virtual;
+    procedure HandleDrawingAreaMouseDown(Sender: TObject; X, Y, Button: Integer); virtual;
+    procedure HandleWindowKey(Sender: TObject; AKey: LongWord; AIsDown: Boolean); virtual;
+    procedure HandlePasswordSubmit(Sender: TObject; const AText: string); virtual;
+    procedure HandleUnlockClick(Sender: TObject); virtual;
+    procedure HandleCancelClick(Sender: TObject); virtual;
+    procedure HandleSuspendClick(Sender: TObject); virtual;
+    procedure HandleRestartClick(Sender: TObject); virtual;
+    procedure HandleShutDownClick(Sender: TObject); virtual;
 
     function  TryAcquireGrab(): Boolean; virtual;
     procedure ReleaseGrab(); virtual;
@@ -780,7 +780,7 @@ end;
 // Paint & Event Callbacks
 // -----------------------------------------------------------------------------
 
-procedure TShellLockScreen.HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellLockScreen.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
 var
   sw, sh, bw, bh: Integer;
   scale: Double;
@@ -925,7 +925,7 @@ begin
     FKeyboardApplet.HidePopup();
 end;
 
-procedure TShellLockScreen.HandleDrawingAreaMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellLockScreen.HandleDrawingAreaMouseDown(Sender: TObject; X, Y, Button: Integer);
 var
   centerX, centerY: Integer;
 begin
@@ -948,7 +948,7 @@ begin
   end;
 end;
 
-procedure TShellLockScreen.HandleWindowKey(Sender: TFtWindow; AKey: LongWord; AIsDown: Boolean);
+procedure TShellLockScreen.HandleWindowKey(Sender: TObject; AKey: LongWord; AIsDown: Boolean);
 begin
   if not AIsDown then Exit;
 
@@ -981,32 +981,32 @@ begin
   end;
 end;
 
-procedure TShellLockScreen.HandlePasswordSubmit(Sender: TFtWidget; const AText: string);
+procedure TShellLockScreen.HandlePasswordSubmit(Sender: TObject; const AText: string);
 begin
   DoAuthenticate();
 end;
 
-procedure TShellLockScreen.HandleUnlockClick(Sender: TFtButton);
+procedure TShellLockScreen.HandleUnlockClick(Sender: TObject);
 begin
   DoAuthenticate();
 end;
 
-procedure TShellLockScreen.HandleCancelClick(Sender: TFtButton);
+procedure TShellLockScreen.HandleCancelClick(Sender: TObject);
 begin
   SetState(lssShield);
 end;
 
-procedure TShellLockScreen.HandleSuspendClick(Sender: TFtButton);
+procedure TShellLockScreen.HandleSuspendClick(Sender: TObject);
 begin
   libc_system('systemctl suspend &');
 end;
 
-procedure TShellLockScreen.HandleRestartClick(Sender: TFtButton);
+procedure TShellLockScreen.HandleRestartClick(Sender: TObject);
 begin
   libc_system('systemctl reboot &');
 end;
 
-procedure TShellLockScreen.HandleShutDownClick(Sender: TFtButton);
+procedure TShellLockScreen.HandleShutDownClick(Sender: TObject);
 begin
   libc_system('systemctl poweroff &');
 end;

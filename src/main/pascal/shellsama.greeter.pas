@@ -38,17 +38,17 @@ type
 
     procedure EnumerateUsers();
     procedure EnumerateSessions();
-    procedure HandleSessionButtonClick(Sender: TFtButton);
-    procedure HandleSessionMenuItemClick(Sender: TFtMenuItem);
-    procedure HandleUserSwitchClick(Sender: TFtButton);
-    procedure HandleUserMenuItemClick(Sender: TFtMenuItem);
+    procedure HandleSessionButtonClick(Sender: TObject);
+    procedure HandleSessionMenuItemClick(Sender: TObject);
+    procedure HandleUserSwitchClick(Sender: TObject);
+    procedure HandleUserMenuItemClick(Sender: TObject);
     function  GetCurrentSessionKey(): string;
     function  GetCurrentSessionName(): string;
     procedure LaunchSession(const ASessionKey: string);
   protected
     procedure SetupUI(); override;
     procedure UpdateControlPositions(); override;
-    procedure HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas); override;
+    procedure HandlePaint(Sender: TObject; Canvas: TFtCanvas); override;
     procedure RefreshUserInfo(); override;
     procedure DoAuthenticate(); override;
   public
@@ -386,7 +386,7 @@ begin
   begin
     FSessionButton.SetBounds(centerX - 90, entryY + 46, 180, 28);
     FSessionButton.Visible := (FState = lssAuth);
-    FSessionButton.Caption := '⚙ ' + GetCurrentSessionName();
+    FSessionButton.Text := '⚙ ' + GetCurrentSessionName();
   end;
 
   // Align user switcher button below session selector
@@ -400,7 +400,7 @@ begin
     FCancelButton.Visible := False;
 end;
 
-procedure TShellGreeter.HandleSessionButtonClick(Sender: TFtButton);
+procedure TShellGreeter.HandleSessionButtonClick(Sender: TObject);
 var
   i: Integer;
   item: TFtMenuItem;
@@ -420,15 +420,15 @@ begin
     FSessionMenu.Show(FSessionButton.X, FSessionButton.Y + FSessionButton.Height + 4);
 end;
 
-procedure TShellGreeter.HandleSessionMenuItemClick(Sender: TFtMenuItem);
+procedure TShellGreeter.HandleSessionMenuItemClick(Sender: TObject);
 begin
   if Sender = nil then Exit;
-  FSelectedSessionIdx := Sender.Tag;
+  FSelectedSessionIdx := TFtMenuItem(Sender).Tag;
   if Assigned(FSessionButton) then
-    FSessionButton.Caption := '⚙ ' + GetCurrentSessionName();
+    FSessionButton.Text := '⚙ ' + GetCurrentSessionName();
 end;
 
-procedure TShellGreeter.HandleUserSwitchClick(Sender: TFtButton);
+procedure TShellGreeter.HandleUserSwitchClick(Sender: TObject);
 var
   i: Integer;
   item: TFtMenuItem;
@@ -448,10 +448,10 @@ begin
     FUserMenu.Show(FUserSwitchButton.X, FUserSwitchButton.Y + FUserSwitchButton.Height + 4);
 end;
 
-procedure TShellGreeter.HandleUserMenuItemClick(Sender: TFtMenuItem);
+procedure TShellGreeter.HandleUserMenuItemClick(Sender: TObject);
 begin
   if Sender = nil then Exit;
-  FSelectedUserIndex := Sender.Tag;
+  FSelectedUserIndex := TFtMenuItem(Sender).Tag;
   if (FSelectedUserIndex >= 0) and (FSelectedUserIndex < Length(FUsers)) then
   begin
     FUserName := FUsers[FSelectedUserIndex].Name;
@@ -466,7 +466,7 @@ begin
   end;
 end;
 
-procedure TShellGreeter.HandlePaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellGreeter.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
 begin
   inherited HandlePaint(Sender, Canvas);
 end;

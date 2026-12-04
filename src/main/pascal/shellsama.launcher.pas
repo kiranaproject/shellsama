@@ -133,19 +133,19 @@ type
     procedure UpdateScrollAnimation();
 
     // Painting & input
-    procedure HandleBackgroundPaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandleBackgroundMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandleDismiss(Sender: TFtWindow);
+    procedure HandleBackgroundPaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandleBackgroundMouseDown(Sender: TObject; X, Y, Button: Integer);
+    procedure HandleDismiss(Sender: TObject);
 
-    procedure HandleListPaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
-    procedure HandleListWheel(Sender: TFtDrawingArea; X, Y, DeltaX, DeltaY: Integer);
-    procedure HandleListMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
-    procedure HandleListMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
-    procedure HandleListMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
-    procedure HandleListMouseUp(Sender: TFtDrawingArea; X, Y, Button: Integer);
+    procedure HandleListPaint(Sender: TObject; Canvas: TFtCanvas);
+    procedure HandleListWheel(Sender: TObject; X, Y, DeltaX, DeltaY: Integer);
+    procedure HandleListMouseMove(Sender: TObject; X, Y: Integer);
+    procedure HandleListMouseLeave(Sender: TObject; X, Y: Integer);
+    procedure HandleListMouseDown(Sender: TObject; X, Y, Button: Integer);
+    procedure HandleListMouseUp(Sender: TObject; X, Y, Button: Integer);
 
-    procedure HandleSearchEntryChange(Sender: TFtWidget; const AText: string);
-    procedure HandleSearchEntrySubmit(Sender: TFtWidget; const AText: string);
+    procedure HandleSearchEntryChange(Sender: TObject; const AText: string);
+    procedure HandleSearchEntrySubmit(Sender: TObject; const AText: string);
   public
     constructor Create();
     destructor Destroy(); override;
@@ -487,7 +487,7 @@ end;
 // Paint
 // -----------------------------------------------------------------------------
 
-procedure TShellLauncher.HandleBackgroundPaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellLauncher.HandleBackgroundPaint(Sender: TObject; Canvas: TFtCanvas);
 var
   isDark: Boolean;
   cardX, cardY, cardW, cardH, cardRad, dividerY: Double;
@@ -528,7 +528,7 @@ begin
   end;
 end;
 
-procedure TShellLauncher.HandleBackgroundMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellLauncher.HandleBackgroundMouseDown(Sender: TObject; X, Y, Button: Integer);
 begin
   if Button <> 1 then Exit;
   // Clicking outside the card plate into the transparent shadow margin dismisses the launcher
@@ -539,12 +539,12 @@ begin
   end;
 end;
 
-procedure TShellLauncher.HandleDismiss(Sender: TFtWindow);
+procedure TShellLauncher.HandleDismiss(Sender: TObject);
 begin
   Hide();
 end;
 
-procedure TShellLauncher.HandleListPaint(Sender: TFtDrawingArea; Canvas: TFtCanvas);
+procedure TShellLauncher.HandleListPaint(Sender: TObject; Canvas: TFtCanvas);
 const
   ROW_SEL        : array[0..2] of Double = (0.20, 0.47, 0.96);
   ROW_HOVER_LIGHT: array[0..2] of Double = (0.93, 0.95, 0.98);
@@ -567,8 +567,8 @@ var
   isDark: Boolean;
   curText, curDim, curHover: array[0..2] of Double;
 begin
-  w := Sender.Width;
-  h := Sender.Height;
+  w := TFtDrawingArea(Sender).Width;
+  h := TFtDrawingArea(Sender).Height;
   if (w <= 0) or (h <= 0) then Exit;
 
   // The canvas is in WINDOW coordinates, not widget-local ones: the drawing area
@@ -576,8 +576,8 @@ begin
   // origin. The official creative_canvas example does exactly this with
   // ft_widget_get_x/y. Getting it wrong is invisible in a single fill but shifts
   // every row and then clips it away.
-  ox := Sender.X;
-  oy := Sender.Y;
+  ox := TFtDrawingArea(Sender).X;
+  oy := TFtDrawingArea(Sender).Y;
 
   isDark := FtApp().DarkMode;
   if isDark then
@@ -682,7 +682,7 @@ end;
 // Input
 // -----------------------------------------------------------------------------
 
-procedure TShellLauncher.HandleListWheel(Sender: TFtDrawingArea; X, Y, DeltaX, DeltaY: Integer);
+procedure TShellLauncher.HandleListWheel(Sender: TObject; X, Y, DeltaX, DeltaY: Integer);
 begin
   // The toolkit maps scroll-up (button 4) to deltaY = +1 and scroll-down (button 5)
   // to deltaY = -1. Scrolling DOWN means moving further into the list, so the
@@ -695,7 +695,7 @@ begin
     AnimateScrollTo(FScrollPos - DeltaY * SCROLL_STEP_ROWS);
 end;
 
-procedure TShellLauncher.HandleListMouseMove(Sender: TFtDrawingArea; X, Y: Integer);
+procedure TShellLauncher.HandleListMouseMove(Sender: TObject; X, Y: Integer);
 var
   idx: Integer;
 begin
@@ -711,20 +711,20 @@ begin
   if idx <> FHoverIndex then
   begin
     FHoverIndex := idx;
-    Sender.Invalidate();
+    TFtDrawingArea(Sender).Invalidate();
   end;
 end;
 
-procedure TShellLauncher.HandleListMouseLeave(Sender: TFtDrawingArea; X, Y: Integer);
+procedure TShellLauncher.HandleListMouseLeave(Sender: TObject; X, Y: Integer);
 begin
   if FHoverIndex <> -1 then
   begin
     FHoverIndex := -1;
-    Sender.Invalidate();
+    TFtDrawingArea(Sender).Invalidate();
   end;
 end;
 
-procedure TShellLauncher.HandleListMouseDown(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellLauncher.HandleListMouseDown(Sender: TObject; X, Y, Button: Integer);
 var
   barX, barY, barW, barH, thumbY, thumbH: Integer;
   idx: Integer;
@@ -768,7 +768,7 @@ begin
   if idx >= 0 then
   begin
     FSelectedIndex := idx;
-    Sender.Invalidate();
+    TFtDrawingArea(Sender).Invalidate();
     // A click opens the app. This is a launcher, not a file browser: the previous
     // implementation launched on a single click, and Spotlight/GNOME do the same,
     // so requiring a double-click would be a surprise.
@@ -776,7 +776,7 @@ begin
   end;
 end;
 
-procedure TShellLauncher.HandleListMouseUp(Sender: TFtDrawingArea; X, Y, Button: Integer);
+procedure TShellLauncher.HandleListMouseUp(Sender: TObject; X, Y, Button: Integer);
 begin
   FScrollBarDragging := False;
 end;
@@ -785,12 +785,12 @@ end;
 // Search & navigation
 // -----------------------------------------------------------------------------
 
-procedure TShellLauncher.HandleSearchEntryChange(Sender: TFtWidget; const AText: string);
+procedure TShellLauncher.HandleSearchEntryChange(Sender: TObject; const AText: string);
 begin
   HandleSearchChanged(AText);
 end;
 
-procedure TShellLauncher.HandleSearchEntrySubmit(Sender: TFtWidget; const AText: string);
+procedure TShellLauncher.HandleSearchEntrySubmit(Sender: TObject; const AText: string);
 begin
   LaunchCurrentSelection();
 end;
