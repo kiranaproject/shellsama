@@ -9,7 +9,7 @@ interface
 
 uses
   Classes, SysUtils, Math, BaseUnix, ctypes,
-  ftpas.api, ftpas.types, ftpas, ftpas.canvas, ftpas.creative, ftpas.menus,
+  Floria.Toolkit,
   ShellSama.DesktopApps, ShellSama.Settings;
 
 type
@@ -90,7 +90,7 @@ begin
     FWidth := AWidth;
     FHeight := AHeight;
   end
-  else if FtIsLibLoaded() and Assigned(ft_screen_get_width) then
+  else if FtApp().Initialized then
   begin
     FWidth := FtApp().ScreenWidth;
     FHeight := FtApp().ScreenHeight;
@@ -133,7 +133,7 @@ end;
 
 procedure TShellDesktop.SetupWindow();
 begin
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   FWindow := TFtWindow.Create(FWidth, FHeight, 'shellsama-desktop');
   if FWindow = nil then Exit;
@@ -181,9 +181,9 @@ begin
   FContextMenu.AddItem('Open Terminal', @HandleOpenTerminalClick);
 
   if Assigned(FDrawingArea) and Assigned(FContextMenu) then
-    FDrawingArea.ContextMenuHandle := FContextMenu.Handle;
+    FDrawingArea.ContextMenu := FContextMenu;
   if Assigned(FWindow) and Assigned(FContextMenu) then
-    FWindow.ContextMenuHandle := FContextMenu.Handle;
+    FWindow.ContextMenu := FContextMenu;
 end;
 
 procedure TShellDesktop.HandlePaint(Sender: TObject; Canvas: TFtCanvas);
@@ -270,10 +270,10 @@ end;
 
 procedure TShellDesktop.HandleMouseDown(Sender: TObject; X, Y, Button: Integer);
 begin
-  // Right-click context menu popup is handled natively by ContextMenuHandle binding.
-  // Fallback to manual Show if context menu handle is somehow unbound.
+  // Right-click context menu popup is handled natively by ContextMenu binding.
+  // Fallback to manual Show if context menu is somehow unbound.
   if (Button = 3) and Assigned(FContextMenu) and
-     (Assigned(Sender) and (TFtDrawingArea(Sender).ContextMenuHandle = nil)) then
+     (Assigned(Sender) and (TFtDrawingArea(Sender).ContextMenu = nil)) then
     FContextMenu.Show(X, Y);
 end;
 
@@ -281,9 +281,7 @@ procedure TShellDesktop.HandleChangeWallpaperClick(Sender: TObject);
 var
   chosenFile: string;
 begin
-  if not Assigned(ft_file_dialog_create) then Exit;
-
-  chosenFile := TFtFileDialog.OpenFile(
+  chosenFile := FtDialogOpenFile(
     'Select Desktop Wallpaper',
     '',
     'Image Files (*.png;*.jpg;*.jpeg;*.svg)|*.png;*.jpg;*.jpeg;*.svg|All Files (*.*)|*.*'
@@ -362,7 +360,7 @@ begin
   begin
     try
       newBmp := TFtBitmap.CreateFromFile(APath);
-      if (newBmp <> nil) and (newBmp.Handle <> nil) then
+      if (newBmp <> nil) and (newBmp.Width > 0) and (newBmp.Height > 0) then
       begin
         if Assigned(FWallpaperBitmap) then
           FWallpaperBitmap.Free();

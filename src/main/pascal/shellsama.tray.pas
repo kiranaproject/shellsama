@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Math, ctypes,
   Floria.XCB,
-  ftpas.api, ftpas.types, ftpas;
+  Floria.Toolkit;
 
 type
   PCardinalArray = ^TCardinalArray;
@@ -87,7 +87,7 @@ type
 var
   GSystemTrayInstance: TShellSystemTray = nil;
 
-function TrayGlobalEventFilter(AEvent: Pointer): cint32; cdecl;
+function TrayGlobalEventFilter(AEvent: Pxcb_generic_event_t): Boolean;
 
 implementation
 
@@ -96,18 +96,18 @@ uses
 
 procedure c_free(p: Pointer); cdecl; external 'c' name 'free';
 
-function TrayGlobalEventFilter(AEvent: Pointer): cint32; cdecl;
+function TrayGlobalEventFilter(AEvent: Pxcb_generic_event_t): Boolean;
 begin
   if (AEvent <> nil) and Assigned(GSystemTrayInstance) then
   begin
-    if GSystemTrayInstance.HandleX11Event(AEvent) then
-      Exit(1);
+    if GSystemTrayInstance.HandleX11Event(Pointer(AEvent)) then
+      Exit(True);
   end;
 
   if Assigned(GLauncherInstance) then
     Exit(LauncherEventFilterCallback(AEvent));
 
-  Result := 0;
+  Result := False;
 end;
 
 // -----------------------------------------------------------------------------
@@ -128,10 +128,10 @@ begin
   FIconSize := 22;
   FIconGap := 4;
 
-  if FtIsLibLoaded() and Assigned(ft_backend_get_connection) then
+  if FtApp().Initialized then
   begin
-    FConn := Pxcb_connection_t(ft_backend_get_connection());
-    FScreen := Pxcb_screen_t(ft_backend_get_screen());
+    FConn := FtApp().X11Connection();
+    FScreen := FtApp().X11Screen();
     if FScreen <> nil then
       FRootWindow := FScreen^.root
     else
@@ -140,8 +140,8 @@ begin
 
   InitAtoms();
 
-  if FtIsLibLoaded() and Assigned(ft_register_event_filter) then
-    ft_register_event_filter(@TrayGlobalEventFilter);
+  if FtApp().Initialized then
+    FtApp().RegisterEventFilter(@TrayGlobalEventFilter);
 end;
 
 destructor TShellSystemTray.Destroy();
@@ -149,12 +149,12 @@ begin
   if GSystemTrayInstance = Self then
     GSystemTrayInstance := nil;
 
-  if FtIsLibLoaded() and Assigned(ft_register_event_filter) then
+  if FtApp().Initialized then
   begin
     if Assigned(GLauncherInstance) then
-      ft_register_event_filter(@LauncherEventFilterCallback)
+      FtApp().RegisterEventFilter(@LauncherEventFilterCallback)
     else
-      ft_register_event_filter(nil);
+      FtApp().ClearEventFilter();
   end;
 
   ReleaseSelection();

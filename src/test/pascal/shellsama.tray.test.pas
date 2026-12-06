@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, fpcunit, testregistry,
   Floria.XCB,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.Tray;
 
 type
@@ -37,12 +37,6 @@ end;
 
 procedure TTrayTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except

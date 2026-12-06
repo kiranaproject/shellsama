@@ -10,7 +10,7 @@ interface
 uses
   Classes, SysUtils, Math,
   Floria.XCB,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.DesktopApps,
   ShellSama.Launcher,
   ShellSama.Tray,
@@ -109,6 +109,7 @@ type
     procedure UpdateClock();
     procedure ApplyThemeStyle();
     procedure Tick();
+    procedure HandleTickTimer(Sender: TObject);
     procedure ToggleShowDesktop();
     procedure OnLauncherClicked();
 
@@ -262,15 +263,14 @@ begin
   end;
 end;
 
-procedure TopPanelTickCallback(user_data: Pointer); cdecl;
-begin
-  if Assigned(user_data) then
-    TShellTopPanel(user_data).Tick();
-end;
-
 // -----------------------------------------------------------------------------
 // TShellTopPanel Implementation
 // -----------------------------------------------------------------------------
+
+procedure TShellTopPanel.HandleTickTimer(Sender: TObject);
+begin
+  Tick();
+end;
 
 constructor TShellTopPanel.Create(ALauncher: TShellLauncher = nil);
 begin
@@ -285,15 +285,15 @@ begin
   FActiveApplet := pakNone;
   FTrackingActive := False;
 
-  if FtIsLibLoaded() and Assigned(ft_screen_get_width) then
+  if FtApp().Initialized then
     FPanelWidth := FtApp().ScreenWidth
   else
     FPanelWidth := 1920;
 
-  if FtIsLibLoaded() and Assigned(ft_backend_get_connection) then
+  if FtApp().Initialized then
   begin
-    FConn := Pxcb_connection_t(ft_backend_get_connection());
-    FScreen := Pxcb_screen_t(ft_backend_get_screen());
+    FConn := FtApp().X11Connection();
+    FScreen := FtApp().X11Screen();
     if FScreen <> nil then
       FRootWindow := FScreen^.root
     else
@@ -303,7 +303,7 @@ begin
   InitAtoms();
 
   FLastDarkMode := ShellSettings().DarkMode;
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     FtApp().DarkMode := ShellSettings().DarkMode;
 
   ShellSettings().OnDarkModeChange := @HandleSettingsDarkModeChange;
@@ -312,13 +312,8 @@ begin
 
   SetupWindow();
 
-  if FtIsLibLoaded() then
-  begin
-    if Assigned(ft_set_timer) then
-      ft_set_timer(PANEL_TIMER_MS, @TopPanelTickCallback, Self)
-    else if Assigned(ft_set_tick_callback) then
-      ft_set_tick_callback(@TopPanelTickCallback, Self);
-  end;
+  if FtApp().Initialized then
+    FtApp().SetTimer(PANEL_TIMER_MS, @HandleTickTimer);
 end;
 
 destructor TShellTopPanel.Destroy();
@@ -326,13 +321,8 @@ begin
   if GTopPanelInstance = Self then
     GTopPanelInstance := nil;
 
-  if FtIsLibLoaded() then
-  begin
-    if Assigned(ft_set_timer) then
-      ft_set_timer(0, nil, nil)
-    else if Assigned(ft_set_tick_callback) then
-      ft_set_tick_callback(nil, nil);
-  end;
+  if FtApp().Initialized then
+    FtApp().ClearTimer();
 
   if Assigned(FTray) then
   begin
@@ -859,7 +849,7 @@ procedure TShellTopPanel.SetupWindow();
 var
   py: Integer;
 begin
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   py := PanelY();
   FWindow := TFtWindow.Create(FPanelWidth, FPanelHeight, 'shellsama-top-panel');
@@ -1047,7 +1037,7 @@ procedure TShellTopPanel.ApplyThemeStyle();
 var
   isDark: Boolean;
 begin
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     isDark := FtApp().DarkMode
   else
     isDark := ShellSettings().DarkMode;
@@ -1172,21 +1162,21 @@ begin
     if not FAnimTimerActive then
     begin
       FAnimTimerActive := True;
-      if Assigned(ft_set_timer) then
-        ft_set_timer(PANEL_ANIM_TIMER_MS, @TopPanelTickCallback, Self);
+      if FtApp().Initialized then
+        FtApp().SetTimer(PANEL_ANIM_TIMER_MS, @HandleTickTimer);
     end;
   end
   else if FAnimTimerActive then
   begin
     FAnimTimerActive := False;
-    if Assigned(ft_set_timer) then
-      ft_set_timer(PANEL_TIMER_MS, @TopPanelTickCallback, Self);
+    if FtApp().Initialized then
+      FtApp().SetTimer(PANEL_TIMER_MS, @HandleTickTimer);
   end;
 
   // Check for settings updates from configsama
   ShellSettings().CheckReload();
 
-  if FtIsLibLoaded() and (FtApp().DarkMode <> FLastDarkMode) then
+  if FtApp().Initialized and (FtApp().DarkMode <> FLastDarkMode) then
     ApplyThemeStyle();
 
   // Also drive the bottom panel if active
@@ -1196,7 +1186,7 @@ end;
 
 procedure TShellTopPanel.HandleSettingsDarkModeChange(Sender: TObject);
 begin
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     FtApp().DarkMode := ShellSettings().DarkMode;
   PublishThemeToRoot(ShellSettings().DarkMode);
   ApplyThemeStyle();

@@ -10,7 +10,7 @@ interface
 
 uses
   Classes, SysUtils, fpcunit, testregistry,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.PAM, ShellSama.LockScreen;
 
 type
@@ -35,12 +35,6 @@ implementation
 
 procedure TLockScreenTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except

@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, fpcunit, testregistry,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.Applets,
   ShellSama.Launcher,
   ShellSama.TopPanel;
@@ -36,12 +36,6 @@ implementation
 
 procedure TTopPanelTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except
@@ -97,7 +91,7 @@ begin
   FPanel.LauncherWidget.GetIconSize(iconW, iconH);
   AssertEquals('Launcher button icon width must be 22', 22, iconW);
   AssertEquals('Launcher button icon height must be 22', 22, iconH);
-  AssertNotNull('Launcher button icon must be loaded', ft_button_get_icon_bitmap(FPanel.LauncherWidget.Handle));
+  AssertNotNull('Launcher button icon must be loaded', FPanel.LauncherWidget.Icon);
 
   // 2. Desktop button on the right
   AssertNotNull('Show desktop button must be created', FPanel.ShowDesktopWidget);
@@ -385,29 +379,29 @@ begin
   // 9. Panel style switching
   FtApp().DarkMode := False;
   FPanel.ApplyThemeStyle();
-  AssertNotNull('Launcher button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.LauncherWidget.Handle));
-  AssertNotNull('Desktop button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.ShowDesktopWidget.Handle));
-  AssertNotNull('Volume button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.VolumeApplet.Button.Handle));
-  AssertNotNull('Keyboard button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.KeyboardApplet.Button.Handle));
-  AssertNotNull('Display button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.DisplayApplet.Button.Handle));
-  AssertNotNull('Battery button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.BatteryApplet.Button.Handle));
-  AssertNotNull('Bluetooth button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.BluetoothApplet.Button.Handle));
-  AssertNotNull('Wired button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.WiredApplet.Button.Handle));
-  AssertNotNull('LAN button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.LanApplet.Button.Handle));
-  AssertNotNull('Session button icon must be loaded in light mode', ft_button_get_icon_bitmap(FPanel.SessionApplet.Button.Handle));
+  AssertNotNull('Launcher button icon must be loaded in light mode', FPanel.LauncherWidget.Icon);
+  AssertNotNull('Desktop button icon must be loaded in light mode', FPanel.ShowDesktopWidget.Icon);
+  AssertNotNull('Volume button icon must be loaded in light mode', FPanel.VolumeApplet.Button.Icon);
+  AssertNotNull('Keyboard button icon must be loaded in light mode', FPanel.KeyboardApplet.Button.Icon);
+  AssertNotNull('Display button icon must be loaded in light mode', FPanel.DisplayApplet.Button.Icon);
+  AssertNotNull('Battery button icon must be loaded in light mode', FPanel.BatteryApplet.Button.Icon);
+  AssertNotNull('Bluetooth button icon must be loaded in light mode', FPanel.BluetoothApplet.Button.Icon);
+  AssertNotNull('Wired button icon must be loaded in light mode', FPanel.WiredApplet.Button.Icon);
+  AssertNotNull('LAN button icon must be loaded in light mode', FPanel.LanApplet.Button.Icon);
+  AssertNotNull('Session button icon must be loaded in light mode', FPanel.SessionApplet.Button.Icon);
 
   FtApp().DarkMode := True;
   FPanel.ApplyThemeStyle();
-  AssertNotNull('Launcher button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.LauncherWidget.Handle));
-  AssertNotNull('Keyboard button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.KeyboardApplet.Button.Handle));
-  AssertNotNull('Display button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.DisplayApplet.Button.Handle));
-  AssertNotNull('Desktop button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.ShowDesktopWidget.Handle));
-  AssertNotNull('Volume button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.VolumeApplet.Button.Handle));
-  AssertNotNull('Battery button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.BatteryApplet.Button.Handle));
-  AssertNotNull('Bluetooth button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.BluetoothApplet.Button.Handle));
-  AssertNotNull('Wired button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.WiredApplet.Button.Handle));
-  AssertNotNull('LAN button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.LanApplet.Button.Handle));
-  AssertNotNull('Session button icon must be loaded in dark mode', ft_button_get_icon_bitmap(FPanel.SessionApplet.Button.Handle));
+  AssertNotNull('Launcher button icon must be loaded in dark mode', FPanel.LauncherWidget.Icon);
+  AssertNotNull('Keyboard button icon must be loaded in dark mode', FPanel.KeyboardApplet.Button.Icon);
+  AssertNotNull('Display button icon must be loaded in dark mode', FPanel.DisplayApplet.Button.Icon);
+  AssertNotNull('Desktop button icon must be loaded in dark mode', FPanel.ShowDesktopWidget.Icon);
+  AssertNotNull('Volume button icon must be loaded in dark mode', FPanel.VolumeApplet.Button.Icon);
+  AssertNotNull('Battery button icon must be loaded in dark mode', FPanel.BatteryApplet.Button.Icon);
+  AssertNotNull('Bluetooth button icon must be loaded in dark mode', FPanel.BluetoothApplet.Button.Icon);
+  AssertNotNull('Wired button icon must be loaded in dark mode', FPanel.WiredApplet.Button.Icon);
+  AssertNotNull('LAN button icon must be loaded in dark mode', FPanel.LanApplet.Button.Icon);
+  AssertNotNull('Session button icon must be loaded in dark mode', FPanel.SessionApplet.Button.Icon);
 end;
 
 procedure TTopPanelTest.TestKeyboardAppletAutoHideOnInputMethodTrayClient();

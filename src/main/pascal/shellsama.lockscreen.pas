@@ -12,9 +12,8 @@ interface
 
 uses
   SysUtils, Classes, Math, DateUtils, BaseUnix, ctypes,
-  Floria.XCB, Floria.XCB.Keysyms, Floria.X11.KeySym,
-  ftpas.api, ftpas.types, ftpas, ftpas.controls, ftpas.creative, ftpas.canvas,
-  ftpas.font, ftpas.widget,
+  Floria.XCB, Floria.XCB.KeySyms, Floria.XCB.KeySymDefs,
+  Floria.Toolkit, Floria.Toolkit.Canvas,
   ShellSama.Settings, ShellSama.PAM, ShellSama.Applets;
 
 const
@@ -94,6 +93,7 @@ type
     procedure StartShake(); virtual;
     procedure DoAuthenticate(); virtual;
     procedure Tick(); virtual;
+    procedure HandleTickTimer(Sender: TObject);
 
     property Window: TFtWindow read FWindow;
     property State: TShellLockScreenState read FState write SetState;
@@ -155,12 +155,6 @@ begin
   end;
 end;
 
-procedure LockScreenTickCallback(AUserData: Pointer); cdecl;
-begin
-  if Assigned(AUserData) then
-    TShellLockScreen(AUserData).Tick();
-end;
-
 function GetCurrentUserName(): string;
 var
   pw: PPasswd;
@@ -200,6 +194,11 @@ end;
 // TShellLockScreen Implementation
 // -----------------------------------------------------------------------------
 
+procedure TShellLockScreen.HandleTickTimer(Sender: TObject);
+begin
+  Tick();
+end;
+
 constructor TShellLockScreen.Create(AStandalone: Boolean = False);
 begin
   inherited Create();
@@ -217,7 +216,7 @@ begin
   FLastClockSec := -1;
   FGrabAcquired := False;
 
-  if FtIsLibLoaded() and Assigned(ft_screen_get_width) then
+  if FtApp().Initialized then
   begin
     FWidth := FtApp().ScreenWidth;
     FHeight := FtApp().ScreenHeight;
@@ -237,8 +236,8 @@ begin
   if FIsLocked then
     ReleaseGrab();
 
-  if FStandaloneMode and FtIsLibLoaded() and Assigned(ft_set_timer) then
-    ft_set_timer(0, nil, nil);
+  if FStandaloneMode and FtApp().Initialized then
+    FtApp().ClearTimer();
 
   if Assigned(FWallpaperBitmap) then
   begin
@@ -304,7 +303,7 @@ end;
 
 procedure TShellLockScreen.SetupUI();
 begin
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   FWindow := TFtWindow.Create(FWidth, FHeight, 'shellsama-lockscreen');
   if FWindow = nil then Exit;
@@ -317,7 +316,7 @@ begin
 
   // Background surface
   FDrawingArea := TFtDrawingArea.Create(FWindow, 0, 0, FWidth, FHeight);
-  FDrawingArea.Cursor := ftcDefault;
+  FDrawingArea.Cursor := FT_CURSOR_DEFAULT;
   FDrawingArea.OnPaint := @HandlePaint;
   FDrawingArea.OnMouseDown := @HandleDrawingAreaMouseDown;
 
@@ -367,10 +366,10 @@ var
   reply: Pxcb_intern_atom_reply_t;
   stateAtoms: array[0..1] of xcb_atom_t;
 begin
-  if (FWindow = nil) or not FtIsLibLoaded() then Exit;
+  if (FWindow = nil) or not FtApp().Initialized then Exit;
 
   winHandle := xcb_window_t(PtrUInt(FWindow.NativeHandle));
-  conn := Pxcb_connection_t(ft_backend_get_connection());
+  conn := FtApp().X11Connection();
   if (winHandle = 0) or (conn = nil) then Exit;
 
   // Intern _NET_WM_STATE
@@ -526,10 +525,10 @@ var
   conn: Pxcb_connection_t;
 begin
   Result := False;
-  if (FWindow = nil) or not FtIsLibLoaded() then Exit;
+  if (FWindow = nil) or not FtApp().Initialized then Exit;
 
   winHandle := xcb_window_t(PtrUInt(FWindow.NativeHandle));
-  conn := Pxcb_connection_t(ft_backend_get_connection());
+  conn := FtApp().X11Connection();
   if (winHandle = 0) or (conn = nil) then Exit;
 
   mask := XCB_EVENT_MASK_BUTTON_PRESS or
@@ -562,9 +561,9 @@ procedure TShellLockScreen.ReleaseGrab();
 var
   conn: Pxcb_connection_t;
 begin
-  if FGrabAcquired and FtIsLibLoaded() then
+  if FGrabAcquired and FtApp().Initialized then
   begin
-    conn := Pxcb_connection_t(ft_backend_get_connection());
+    conn := FtApp().X11Connection();
     if conn <> nil then
     begin
       xcb_ungrab_pointer(conn, XCB_CURRENT_TIME);
@@ -596,8 +595,8 @@ begin
   TryAcquireGrab();
   FIsLocked := True;
 
-  if FStandaloneMode and Assigned(ft_set_timer) then
-    ft_set_timer(16, @LockScreenTickCallback, Self);
+  if FStandaloneMode then
+    FtApp().SetTimer(16, @HandleTickTimer);
 
   if Assigned(FDrawingArea) then
     FDrawingArea.Invalidate();
@@ -617,9 +616,8 @@ begin
 
   if FStandaloneMode then
   begin
-    if Assigned(ft_set_timer) then
-      ft_set_timer(0, nil, nil);
-    if FtIsLibLoaded() then
+    FtApp().ClearTimer();
+    if FtApp().Initialized then
       FtApp().Terminate();
     Halt(0);
   end;
@@ -730,7 +728,7 @@ begin
   UpdateControlPositions();
 
   // Monitor Caps Lock status
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
   begin
     mods := FtApp().GetKeyboardModifiers();
     caps := (mods and XCB_KEY_BUT_MASK_LOCK) <> 0;

@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, fpcunit, testregistry,
   Floria.XCB,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.DesktopApps,
   ShellSama.Launcher,
   ShellSama.BottomPanel,
@@ -55,12 +55,6 @@ implementation
 
 procedure TDockTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except
@@ -299,12 +293,7 @@ begin
     FDock.DebugBuildTileMenu(1234, menu);
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
-      // ftpas does not expose IsSeparator. A separator shows up as an item with no
-      // handle and no caption, so filter on the handle as well as the caption.
-      // A separator comes back from ftpas with the caption '-'. Check it explicitly
-      // rather than skipping anything that is not one of the three actions, so a
-      // fourth real action would fail the count instead of being filtered away.
+      item := menu.GetItem(i);
       if (item = nil) or (item.Text = '') then Continue;
       if item.Text = '-' then
       begin
@@ -340,7 +329,7 @@ begin
     FDock.DebugBuildTileMenu(1234, menu);
     item := nil;
     if menu.ItemCount > 0 then
-      item := menu.Items[0];
+      item := menu.GetItem(0);
     AssertNotNull('a first item exists', item);
     AssertEquals('a window that does not exist is not called minimized',
                  'Minimize', item.Text);
@@ -550,7 +539,7 @@ begin
   try
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item <> nil) and (item.Text <> '') then
         captions.Add(item.Text);
     end;
@@ -566,7 +555,7 @@ begin
     captions.Clear();
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item = nil) or (item.Text = '') then Continue;
       if item.Text = '-' then
         captions.Add('<separator>')
@@ -586,7 +575,7 @@ begin
     captions.Clear();
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item <> nil) and (item.Text <> '') then
         captions.Add(item.Text);
     end;
@@ -600,7 +589,7 @@ begin
     captions.Clear();
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item = nil) or (item.Text = '') then Continue;
       if item.Text = '-' then
         captions.Add('<separator>')
@@ -633,7 +622,7 @@ begin
     // 1. Zero windows: offers New Window
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item <> nil) and (item.Text <> '') and (item.Text <> '-') then
         captions.Add(item.Text);
     end;
@@ -646,7 +635,7 @@ begin
     captions.Clear();
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item <> nil) and (item.Text <> '') and (item.Text <> '-') then
         captions.Add(item.Text);
     end;
@@ -660,7 +649,7 @@ begin
     captions.Clear();
     for i := 0 to menu.ItemCount - 1 do
     begin
-      item := menu.Items[i];
+      item := menu.GetItem(i);
       if (item <> nil) and (item.Text <> '') and (item.Text <> '-') then
         captions.Add(item.Text);
     end;

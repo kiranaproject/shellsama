@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, fpcunit, testregistry,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.Desktop, ShellSama.Settings;
 
 type
@@ -29,12 +29,6 @@ implementation
 
 procedure TDesktopTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except
@@ -122,12 +116,12 @@ procedure TDesktopTest.TestContextMenuBinding();
 begin
   AssertNotNull('Desktop ContextMenu should be created', FDesktop.ContextMenu);
   AssertTrue('ContextMenu should have items', FDesktop.ContextMenu.ItemCount > 0);
-  AssertNotNull('DrawingArea ContextMenuHandle should be assigned', FDesktop.DrawingArea.ContextMenuHandle);
-  AssertNotNull('Window ContextMenuHandle should be assigned', FDesktop.Window.ContextMenuHandle);
-  AssertTrue('DrawingArea ContextMenuHandle should match ContextMenu Handle',
-    FDesktop.DrawingArea.ContextMenuHandle = FDesktop.ContextMenu.Handle);
-  AssertTrue('Window ContextMenuHandle should match ContextMenu Handle',
-    FDesktop.Window.ContextMenuHandle = FDesktop.ContextMenu.Handle);
+  AssertNotNull('DrawingArea ContextMenu should be assigned', FDesktop.DrawingArea.ContextMenu);
+  AssertNotNull('Window ContextMenu should be assigned', FDesktop.Window.ContextMenu);
+  AssertTrue('DrawingArea ContextMenu should match ContextMenu',
+    FDesktop.DrawingArea.ContextMenu = FDesktop.ContextMenu);
+  AssertTrue('Window ContextMenu should match ContextMenu',
+    FDesktop.Window.ContextMenu = FDesktop.ContextMenu);
 end;
 
 initialization

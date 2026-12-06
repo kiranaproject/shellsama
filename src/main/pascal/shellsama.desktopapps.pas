@@ -8,7 +8,7 @@ unit ShellSama.DesktopApps;
 interface
 
 uses
-  Classes, SysUtils, ftpas.api, ftpas;
+  Classes, SysUtils, Floria.Toolkit, Floria.Toolkit.Canvas;
 
 type
   TDesktopApp = record
@@ -654,7 +654,7 @@ var
   rawBmp: TFtBitmap;
 begin
   Result := nil;
-  if not FtIsLibLoaded() or not FileExists(APath) then Exit;
+  if not FileExists(APath) then Exit;
   ext := LowerCase(ExtractFileExt(APath));
   try
     if (ext = '.svg') or (ext = '.svgz') then
@@ -705,7 +705,6 @@ const
 function CreateFallbackIcon(const AWidth, AHeight: Integer): TFtBitmap;
 begin
   Result := nil;
-  if not FtIsLibLoaded() then Exit;
   try
     Result := TFtBitmap.CreateFromSVG(FALLBACK_WINDOW_ICON_SVG, AWidth, AHeight);
     if Assigned(Result) and ((Result.Width = 0) or (Result.Height = 0)) then

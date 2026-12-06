@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, fpcunit, testregistry,
-  ftpas.api, ftpas.types, ftpas, ftpas.menus,
+  Floria.Toolkit,
   ShellSama.Applets;
 
 type
@@ -53,12 +53,6 @@ implementation
 
 procedure TAppletsTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except
@@ -248,14 +242,14 @@ begin
   AssertEquals('Session menu should contain 8 items', 8, FSessionApplet.Menu.ItemCount);
 
   // Verify key menu items
-  AssertEquals('Item 0 should be System Settings...', 'System Settings...', FSessionApplet.Menu.Items[0].Text);
+  AssertEquals('Item 0 should be System Settings...', 'System Settings...', FSessionApplet.Menu.GetItem(0).Text);
   // Item 1 is separator
-  AssertEquals('Item 2 should be Lock Screen', 'Lock Screen', FSessionApplet.Menu.Items[2].Text);
-  AssertEquals('Item 3 should be Suspend', 'Suspend', FSessionApplet.Menu.Items[3].Text);
-  AssertEquals('Item 4 should be Log Out...', 'Log Out...', FSessionApplet.Menu.Items[4].Text);
+  AssertEquals('Item 2 should be Lock Screen', 'Lock Screen', FSessionApplet.Menu.GetItem(2).Text);
+  AssertEquals('Item 3 should be Suspend', 'Suspend', FSessionApplet.Menu.GetItem(3).Text);
+  AssertEquals('Item 4 should be Log Out...', 'Log Out...', FSessionApplet.Menu.GetItem(4).Text);
   // Item 5 is separator
-  AssertEquals('Item 6 should be Restart...', 'Restart...', FSessionApplet.Menu.Items[6].Text);
-  AssertEquals('Item 7 should be Shut Down...', 'Shut Down...', FSessionApplet.Menu.Items[7].Text);
+  AssertEquals('Item 6 should be Restart...', 'Restart...', FSessionApplet.Menu.GetItem(6).Text);
+  AssertEquals('Item 7 should be Shut Down...', 'Shut Down...', FSessionApplet.Menu.GetItem(7).Text);
 end;
 
 procedure TAppletsTest.TestSessionAppletBounds();

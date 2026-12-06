@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, fpcunit, testregistry,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.Launcher,
   ShellSama.BottomPanel;
 
@@ -30,12 +30,6 @@ implementation
 
 procedure TBottomPanelTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except

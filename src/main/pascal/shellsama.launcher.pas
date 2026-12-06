@@ -26,9 +26,8 @@ interface
 
 uses
   SysUtils, Classes, Math, BaseUnix, ctypes,
-  Floria.XCB, Floria.XCB.Keysyms, Floria.X11.KeySym,
-  ftpas.api, ftpas.types, ftpas, ftpas.controls, ftpas.creative, ftpas.canvas,
-  ftpas.font, ftpas.widget,
+  Floria.XCB, Floria.XCB.KeySyms, Floria.XCB.KeySymDefs,
+  Floria.Toolkit, Floria.Toolkit.Canvas,
   ShellSama.DesktopApps;
 
 const
@@ -192,7 +191,7 @@ type
 var
   GLauncherInstance: TShellLauncher = nil;
 
-function LauncherEventFilterCallback(event: Pointer): cint32; cdecl;
+function LauncherEventFilterCallback(event: Pxcb_generic_event_t): Boolean;
 
 implementation
 
@@ -202,12 +201,12 @@ uses
 procedure c_free(p: Pointer); cdecl; external 'c' name 'free';
 function libc_system(cmd: PChar): cint; cdecl; external 'c' name 'system';
 
-function LauncherEventFilterCallback(event: Pointer): cint32; cdecl;
+function LauncherEventFilterCallback(event: Pxcb_generic_event_t): Boolean;
 begin
-  if Assigned(GLauncherInstance) and GLauncherInstance.HandleXcbEvent(Pxcb_generic_event_t(event)) then
-    Result := 1
+  if Assigned(GLauncherInstance) and GLauncherInstance.HandleXcbEvent(event) then
+    Result := True
   else
-    Result := 0;
+    Result := False;
 end;
 
 // -----------------------------------------------------------------------------
@@ -234,7 +233,7 @@ begin
   FSuperKeycodeR := 0;
   FScrollBarDragging := False;
 
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   try
     FAppList := TDesktopAppList.Create();
@@ -247,9 +246,9 @@ begin
   end;
 
   try
-    FConnection := Pxcb_connection_t(ft_backend_get_connection());
-    FScreen := Pxcb_screen_t(ft_backend_get_screen());
-    FKeySymbols := Pxcb_key_symbols_t(ft_backend_get_key_symbols());
+    FConnection := FtApp().X11Connection();
+    FScreen := FtApp().X11Screen();
+    FKeySymbols := FtApp().X11KeySymbols();
   except
     FConnection := nil;
     FScreen := nil;
@@ -260,8 +259,7 @@ begin
 
   // Register the event filter so Super is seen even when no window has focus.
   // Without this the launcher only opens when its own button is clicked.
-  if Assigned(ft_register_event_filter) then
-    ft_register_event_filter(@LauncherEventFilterCallback);
+  FtApp().RegisterEventFilter(@LauncherEventFilterCallback);
 
   InitializeUI();
 end;
@@ -276,8 +274,7 @@ begin
   // Drop the global event filter before freeing: it dispatches through
   // GLauncherInstance, and leaving it registered after Destroy would send events
   // into a freed object.
-  if Assigned(ft_register_event_filter) then
-    ft_register_event_filter(nil);
+  FtApp().ClearEventFilter();
 
   for i := 0 to High(FLauncherIconCache) do
     if Assigned(FLauncherIconCache[i].Bitmap) then
@@ -319,7 +316,7 @@ begin
   );
 
   FBackgroundArea := TFtDrawingArea.Create(FWindow, 0, 0, LAUNCHER_WIDTH, LAUNCHER_HEIGHT);
-  FBackgroundArea.Cursor := ftcDefault;
+  FBackgroundArea.Cursor := FT_CURSOR_DEFAULT;
   FBackgroundArea.OnPaint := @HandleBackgroundPaint;
   FBackgroundArea.OnMouseDown := @HandleBackgroundMouseDown;
 
@@ -335,7 +332,7 @@ begin
     LAUNCHER_CARD_WIDTH - SEARCH_X * 2,
     LAUNCHER_CARD_HEIGHT - LIST_TOP - LIST_BOTTOM);
   FListArea.ClipToBounds := True;
-  FListArea.Cursor := ftcDefault;
+  FListArea.Cursor := FT_CURSOR_DEFAULT;
   FListArea.OnPaint := @HandleListPaint;
   FListArea.OnMouseWheel := @HandleListWheel;
   FListArea.OnMouseMove := @HandleListMouseMove;
@@ -942,7 +939,7 @@ begin
 
   if Assigned(FBackgroundArea) then
   begin
-    FBackgroundArea.Show();
+    FBackgroundArea.Visible := True;
     FBackgroundArea.Invalidate();
   end;
 
@@ -950,7 +947,7 @@ begin
   // invalidation is not discarded.
   if Assigned(FListArea) then
   begin
-    FListArea.Show();
+    FListArea.Visible := True;
     FListArea.Invalidate();
   end;
 

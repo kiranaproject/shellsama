@@ -34,7 +34,7 @@ uses
   Floria.Image.Core,
   Floria.XCB.Render,
   Floria.XCB.Render.Pictures,
-  ftpas.api, ftpas.types, ftpas, ftpas.creative,
+  Floria.Toolkit, Floria.Toolkit.Canvas,
   ShellSama.PreviewLayout,
   ShellSama.PreviewRefresh,
   ShellSama.WindowPixmaps;
@@ -347,14 +347,14 @@ begin
     FSheet := TFtBitmap.Create(FLayout.Width, FLayout.Height);
   end;
 
-  if Assigned(FSheet) and (FSheet.Pixels <> nil) then
+  if Assigned(FSheet) and (FSheet.Data <> nil) then
   begin
     if XcbRenderReadPixmap(FConn, sheetPixmap, FLayout.Width, FLayout.Height,
-                           FSheet.Pixels, FSheetPixelsSize) then
+                           FSheet.Data, FSheetPixelsSize) then
     begin
-      // Render's output is premultiplied; ftpas has no way to mark a bitmap as such, so
-      // straighten it here or every partially transparent window draws too dark.
-      XcbDemultiplyBgra(FSheet.Pixels, FLayout.Width, FLayout.Height);
+      // Render's output is premultiplied; mark/straighten it here so partially
+      // transparent windows do not draw darkened.
+      XcbDemultiplyBgra(FSheet.Data, FLayout.Width, FLayout.Height);
     end;
   end;
   xcb_free_pixmap(FConn, sheetPixmap);
@@ -491,7 +491,7 @@ function TShellPreviewPopup.NativeWindow(): Cardinal;
 begin
   Result := 0;
   if Assigned(FWindow) then
-    Result := Cardinal(PtrUInt(FWindow.Handle));
+    Result := Cardinal(PtrUInt(FWindow.NativeHandle));
 end;
 
 procedure TShellPreviewPopup.ApplyThemeStyle();
@@ -501,7 +501,7 @@ begin
   if FWindow = nil then Exit;
 
   isDark := True;
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     isDark := FtApp().DarkMode;
 
   if isDark then
@@ -534,7 +534,7 @@ begin
   if Canvas = nil then Exit;
 
   isDark := True;
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     isDark := FtApp().DarkMode;
 
   if isDark then

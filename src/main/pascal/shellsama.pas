@@ -8,7 +8,7 @@ program shellsama;
 
 uses
   SysUtils, Classes, Math,
-  ftpas, ftpas.api,
+  Floria.Toolkit,
   ShellSama.Panel,
   ShellSama.DesktopApps,
   ShellSama.Launcher,
@@ -129,12 +129,6 @@ begin
     WriteLn('  Geometry:  ', Panel.PanelWidth(), 'x', Panel.PanelHeight(), ' at (', Panel.PanelX(), ', ', Panel.PanelY(), ')');
     WriteLn('  Theme:     ', Panel.Config.ThemeName);
     WriteLn('  Strut Top: ', Panel.ComputeStrut().Top, ' px');
-
-    if not FtLoadLib() then
-    begin
-      WriteLn('Notice: Cannot load libft.so. Running in non-display mode.');
-      Exit;
-    end;
 
     try
       FtApp().Initialize();

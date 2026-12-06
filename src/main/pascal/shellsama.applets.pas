@@ -8,9 +8,8 @@ interface
 
 uses
   Classes, SysUtils, Math, Process, DateUtils, StrUtils, ctypes,
-  Floria.XCB,
-  ftpas.api, ftpas.types, ftpas, ftpas.controls, ftpas.menus,
-  ftpas.canvas, ftpas.creative, ftpas.font,
+  Floria.XCB, Floria.Font,
+  Floria.Toolkit, Floria.Toolkit.Canvas,
   ShellSama.Settings;
 
 type
@@ -619,7 +618,7 @@ uses
 
 function IsDarkTheme(): Boolean;
 begin
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     Result := FtApp().DarkMode
   else
     Result := ShellSettings().DarkMode;
@@ -1245,7 +1244,8 @@ begin
 
   // Volume slider
   FVolumeSlider := TFtSlider.Create(FPopupWindow, 16, 32, popW - 32, 22, ftoHorizontal);
-  FVolumeSlider.SetRange(0.0, 100.0);
+  FVolumeSlider.Min := 0.0;
+  FVolumeSlider.Max := 100.0;
   FVolumeSlider.Step := 1.0;
   FVolumeSlider.Value := FCurVolume;
   FVolumeSlider.OnChange := @HandleSliderChange;
@@ -1404,13 +1404,18 @@ end;
 function TShellClockApplet.GetPreferredWidth(): Integer;
 var
   tw: Double;
+  sysFont: TFtFont;
 begin
   Result := 146;
-  if Assigned(FButton) and (FButton.Text <> '') and Assigned(ft_font_text_width) then
+  if Assigned(FButton) and (FButton.Text <> '') then
   begin
-    tw := ft_font_text_width(nil, PChar(FButton.Text));
-    if tw > 0.0 then
-      Result := Round(tw) + 18; // 9px margin on left and right, matching other applets
+    sysFont := FtGetSystemFont();
+    if Assigned(sysFont) then
+    begin
+      tw := sysFont.GetTextWidth(FButton.Text);
+      if tw > 0.0 then
+        Result := Round(tw) + 18; // 9px margin on left and right, matching other applets
+    end;
   end;
 end;
 
@@ -1894,7 +1899,7 @@ var
 begin
   if FButton = nil then Exit;
   isDark := False;
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     isDark := FtApp().DarkMode;
   FButton.SetIconSVG(GetPowerIconSVG(isDark));
 end;
@@ -4630,18 +4635,15 @@ begin
   FScreenHeight := 1080;
   SetLength(FWindowRects, 0);
 
-  if FtIsLibLoaded() and Assigned(ft_backend_get_connection) then
+  if FtApp().Initialized then
   begin
-    FConn := Pxcb_connection_t(ft_backend_get_connection());
-    if Assigned(ft_backend_get_screen) then
+    FConn := FtApp().X11Connection();
+    FScreen := FtApp().X11Screen();
+    if FScreen <> nil then
     begin
-      FScreen := Pxcb_screen_t(ft_backend_get_screen());
-      if FScreen <> nil then
-      begin
-        FRootWindow := FScreen^.root;
-        FScreenWidth := FScreen^.width_in_pixels;
-        FScreenHeight := FScreen^.height_in_pixels;
-      end;
+      FRootWindow := FScreen^.root;
+      FScreenWidth := FScreen^.width_in_pixels;
+      FScreenHeight := FScreen^.height_in_pixels;
     end;
   end;
 

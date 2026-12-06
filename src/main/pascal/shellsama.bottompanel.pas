@@ -10,7 +10,7 @@ interface
 uses
   Classes, SysUtils, Math,
   Floria.XCB,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.DesktopApps,
   ShellSama.Launcher;
 
@@ -167,6 +167,7 @@ type
     // Called on the panel timer. Virtual so a subclass can do per-tick work of its
     // own after the task list is up to date.
     procedure Tick(); virtual;
+    procedure HandleTickTimer(Sender: TObject);
     // Cheap signature of the current task set, so the panel can notice a window
     // appearing or disappearing without a full refresh.
     function TaskSetSignature(): AnsiString;
@@ -250,12 +251,6 @@ begin
   end;
 end;
 
-procedure PanelTickCallback(user_data: Pointer); cdecl;
-begin
-  if Assigned(user_data) then
-    TShellBottomPanel(user_data).Tick();
-end;
-
 // True when a bitmap has no drawn pixels. Used to reject icons that applications
 // publish but leave empty.
 function IsBlankBitmap(ABmp: TFtBitmap): Boolean;
@@ -265,7 +260,7 @@ var
 begin
   Result := True;
   if ABmp = nil then Exit;
-  p := PByte(ABmp.Pixels);
+  p := PByte(ABmp.Data);
   if p = nil then Exit;
   n := ABmp.Width * ABmp.Height * 4;
   for i := 0 to n - 1 do
@@ -276,6 +271,11 @@ end;
 // -----------------------------------------------------------------------------
 // TShellTaskSurface Implementation
 // -----------------------------------------------------------------------------
+
+procedure TShellTaskSurface.HandleTickTimer(Sender: TObject);
+begin
+  Tick();
+end;
 
 constructor TShellTaskSurface.Create(ALauncher: TShellLauncher;
   APanelWidth: Integer; APanelHeight: Integer);
@@ -293,15 +293,15 @@ begin
 
   if APanelWidth > 0 then
     FPanelWidth := APanelWidth
-  else if FtIsLibLoaded() and Assigned(ft_screen_get_width) then
+  else if FtApp().Initialized then
     FPanelWidth := FtApp().ScreenWidth
   else
     FPanelWidth := 1920;
 
-  if FtIsLibLoaded() and Assigned(ft_backend_get_connection) then
+  if FtApp().Initialized then
   begin
-    FConn := Pxcb_connection_t(ft_backend_get_connection());
-    FScreen := Pxcb_screen_t(ft_backend_get_screen());
+    FConn := FtApp().X11Connection();
+    FScreen := FtApp().X11Screen();
     if FScreen <> nil then
       FRootWindow := FScreen^.root
     else
@@ -312,13 +312,8 @@ begin
   SetupWindow();
   SetLength(FWindowIconCache, 0);
 
-  if FtIsLibLoaded() and (GTopPanelInstance = nil) then
-  begin
-    if Assigned(ft_set_timer) then
-      ft_set_timer(PANEL_TIMER_MS, @PanelTickCallback, Self)
-    else if Assigned(ft_set_tick_callback) then
-      ft_set_tick_callback(@PanelTickCallback, Self);
-  end;
+  if FtApp().Initialized and (GTopPanelInstance = nil) then
+    FtApp().SetTimer(PANEL_TIMER_MS, @HandleTickTimer);
 end;
 
 destructor TShellTaskSurface.Destroy();
@@ -328,20 +323,15 @@ begin
   if GBottomPanelInstance = Self then
     GBottomPanelInstance := nil;
 
-  if FtIsLibLoaded() and (GTopPanelInstance = nil) then
-  begin
-    if Assigned(ft_set_timer) then
-      ft_set_timer(0, nil, nil)
-    else if Assigned(ft_set_tick_callback) then
-      ft_set_tick_callback(nil, nil);
-  end;
+  if FtApp().Initialized and (GTopPanelInstance = nil) then
+    FtApp().ClearTimer();
 
   for i := 0 to High(FTasks) do
   begin
     if Assigned(FTasks[i].Button) then
     begin
       if Assigned(FTasks[i].Menu) then
-        FTasks[i].Button.ContextMenuHandle := nil;
+        FTasks[i].Button.ContextMenu := nil;
       FTasks[i].Button.Free();
       FTasks[i].Button := nil;
     end;
@@ -391,7 +381,7 @@ var
 begin
   if ATask.Window = 0 then Exit;
   if Assigned(ATask.Menu) then Exit;
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   ATask.Menu := TFtContextMenu.Create(FWindow);
   if ATask.Menu = nil then Exit;
@@ -426,7 +416,7 @@ begin
   // window rather than crashing.
   for i := 0 to AMenu.ItemCount - 1 do
   begin
-    it := AMenu.Items[i];
+    it := AMenu.GetItem(i);
     if (it <> nil) and SameText(it.Text, ACaption) then
       Exit(it);
   end;
@@ -581,7 +571,7 @@ end;
 // every task change.
 procedure TShellTaskSurface.ResizeWindow(AWidth, AHeight: Integer; AX: Integer = 0);
 begin
-  if (FWindow = nil) or not FtIsLibLoaded() then Exit;
+  if (FWindow = nil) or not FtApp().Initialized then Exit;
   if (AWidth <= 0) or (AHeight <= 0) then Exit;
 
   FPanelWidth := AWidth;
@@ -604,7 +594,7 @@ procedure TShellTaskSurface.SetupWindow();
 var
   px, py: Integer;
 begin
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   px := PanelX();
   py := PanelY();
@@ -646,7 +636,7 @@ procedure TShellTaskSurface.UpdateStruts();
 var
   curX, curY, strBot, strLeft, strRight: Integer;
 begin
-  if (FWindow = nil) or not FtIsLibLoaded() then Exit;
+  if (FWindow = nil) or not FtApp().Initialized then Exit;
   curX := FWindow.X;
   curY := FWindow.Y;
   strBot := ComputeStrutBottom();
@@ -686,7 +676,7 @@ function TShellTaskSurface.PanelY(): Integer;
 var
   sh: Integer;
 begin
-  if FtIsLibLoaded() and Assigned(ft_screen_get_height) then
+  if FtApp().Initialized then
     sh := FtApp().ScreenHeight
   else
     sh := 1080;
@@ -1023,7 +1013,7 @@ var
   desktopApp: TDesktopApp;
 begin
   Result := nil;
-  if not FtIsLibLoaded() then Exit;
+  if not FtApp().Initialized then Exit;
 
   // 1. Try _NET_WM_ICON
   if (FConn <> nil) and (AWin <> 0) and (FAtomNetWmIcon <> 0) then
@@ -1430,7 +1420,7 @@ begin
       // Detach before freeing: the button holds a raw pointer to the menu and
       // must not outlive it.
       if Assigned(oldTasks[j].Menu) then
-        oldTasks[j].Button.ContextMenuHandle := nil;
+        oldTasks[j].Button.ContextMenu := nil;
       oldTasks[j].Button.Free();
       oldTasks[j].Button := nil;
     end;
@@ -1533,7 +1523,7 @@ begin
     // Right-click on the task button opens its context menu. The toolkit walks up
     // from the hit widget to find this, so it must be attached to the button.
     if Assigned(FTasks[i].Menu) then
-      FTasks[i].Button.ContextMenuHandle := FTasks[i].Menu.Handle;
+      FTasks[i].Button.ContextMenu := FTasks[i].Menu;
 
     if Assigned(iconBmp) then
     begin

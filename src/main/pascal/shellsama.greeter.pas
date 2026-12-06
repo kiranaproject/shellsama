@@ -13,9 +13,8 @@ interface
 
 uses
   SysUtils, Classes, Math, DateUtils, BaseUnix, ctypes,
-  Floria.XCB, Floria.XCB.Keysyms, Floria.X11.KeySym,
-  ftpas.api, ftpas.types, ftpas, ftpas.controls, ftpas.creative, ftpas.canvas,
-  ftpas.font, ftpas.widget, ftpas.menus,
+  Floria.XCB, Floria.XCB.KeySyms, Floria.XCB.KeySymDefs,
+  Floria.Toolkit,
   ShellSama.Settings, ShellSama.PAM, ShellSama.LockScreen, ShellSama.LightDM;
 
 const

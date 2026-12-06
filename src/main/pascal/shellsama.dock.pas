@@ -26,7 +26,7 @@ interface
 uses
   Classes, SysUtils, Math,
   Floria.XCB,
-  ctypes, ftpas.api, ftpas.types, ftpas, ftpas.creative,
+  ctypes, Floria.Toolkit,
   ShellSama.DesktopApps,
   ShellSama.Launcher,
   ShellSama.BottomPanel,
@@ -167,6 +167,8 @@ type
     procedure RefreshDock();
     procedure ResizeWindow(AWidth, AHeight: Integer; AX: Integer = 0); override;
     procedure Tick(); override;
+    procedure HandleEntryButtonPaint(Sender: TObject; ACanvas: TFtCanvas;
+      AX, AY, AW, AH: Double; AState: TFtButtonState);
 
     function EntryCount(): Integer;
     // Adds APinnedCount placeholder entries and lays out, so the fit arithmetic can be
@@ -309,7 +311,7 @@ begin
 
   inherited Create(ALauncher, DOCK_ICON_SIZE + (2 * DOCK_PADDING), DOCK_HEIGHT);
 
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     FLastDarkMode := FtApp().DarkMode
   else
     FLastDarkMode := ShellSettings().DarkMode;
@@ -361,7 +363,7 @@ var
 begin
   if FWindow = nil then Exit;
 
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     isDark := FtApp().DarkMode
   else
     isDark := ShellSettings().DarkMode;
@@ -389,7 +391,7 @@ end;
 
 procedure TShellDock.HandleSettingsDarkModeChange(Sender: TObject);
 begin
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     FtApp().DarkMode := ShellSettings().DarkMode;
   ApplyThemeStyle();
 end;
@@ -401,8 +403,7 @@ begin
   ApplyThemeStyle();
   FWindow.OnMouseDown := @HandleDockMouseDown;
 
-  if Assigned(ft_style_append_css_string) then
-    ft_style_append_css_string(PChar(DOCK_ICON_CSS));
+  FtApp().AppendCssString(DOCK_ICON_CSS);
 
   SetupTriggerWindow();
   FWindow.Invalidate();
@@ -416,7 +417,7 @@ end;
 
 function TShellDock.ScreenWidthHint(): Integer;
 begin
-  if FtIsLibLoaded() and Assigned(ft_screen_get_width) then
+  if FtApp().Initialized then
     Result := FtApp().ScreenWidth
   else
     Result := 1920;
@@ -424,7 +425,7 @@ end;
 
 function TShellDock.ScreenHeightHint(): Integer;
 begin
-  if FtIsLibLoaded() and Assigned(ft_screen_get_height) then
+  if FtApp().Initialized then
     Result := FtApp().ScreenHeight
   else
     Result := 1080;
@@ -510,7 +511,7 @@ begin
   end
   else
   begin
-    if FtIsLibLoaded() and Assigned(ft_screen_get_height) then
+    if FtApp().Initialized then
       Result := FtApp().ScreenHeight - DOCK_HEIGHT - m
     else
       Result := 1080 - DOCK_HEIGHT - m;
@@ -552,7 +553,7 @@ end;
 
 procedure TShellDock.UpdateStruts();
 begin
-  if (FWindow = nil) or not FtIsLibLoaded() then Exit;
+  if (FWindow = nil) or not FtApp().Initialized then Exit;
   if ShellSettings().DockAutoHide then
     FWindow.SetStrutPartial(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   else
@@ -1163,7 +1164,7 @@ begin
     begin
       if Assigned(FEntries[i].Button) then begin
         if Assigned(FEntries[i].Menu) then
-          FEntries[i].Button.ContextMenuHandle := nil;
+          FEntries[i].Button.ContextMenu := nil;
         FEntries[i].Button.Free();
       end;
       if Assigned(FEntries[i].Menu) then
@@ -1210,7 +1211,7 @@ begin
     if Assigned(FEntries[i].Button) then
     begin
       if Assigned(FEntries[i].Menu) then
-        FEntries[i].Button.ContextMenuHandle := nil;
+        FEntries[i].Button.ContextMenu := nil;
       FEntries[i].Button.Free();
     end;
     if Assigned(FEntries[i].Menu) then
@@ -1219,22 +1220,20 @@ begin
   SetLength(FEntries, 0);
 end;
 
-// Draws the running indicator under the icon. AUserData carries the entry index, so
-// the painter needs no lookup through the widget tree.
-procedure DockButtonOverlay(Button: Pointer; ACanvas: Pointer;
-  AX, AY, AW, AH: Double; AState: cint32; AUserData: Pointer); cdecl;
+// Draws the running indicator under the icon.
+procedure TShellDock.HandleEntryButtonPaint(Sender: TObject; ACanvas: TFtCanvas;
+  AX, AY, AW, AH: Double; AState: TFtButtonState);
 var
   idx: Integer;
-  cv: TFtCanvas;
   radius, cxp, cyp: Double;
   focused, isDark: Boolean;
 begin
-  if (ACanvas = nil) or (GActiveDock = nil) then Exit;
-  idx := PtrInt(AUserData);
-  if (idx < 0) or (idx >= GActiveDock.EntryCount) then Exit;
-  if GActiveDock.EntryWindowCountAt(idx) = 0 then Exit;
+  if (ACanvas = nil) or (Sender = nil) then Exit;
+  idx := Integer(TFtButton(Sender).Tag);
+  if (idx < 0) or (idx >= EntryCount) then Exit;
+  if EntryWindowCountAt(idx) = 0 then Exit;
 
-  focused := GActiveDock.EntryFocused(idx);
+  focused := EntryFocused(idx);
   // AX/AY are the button's position in WINDOW coordinates, not offsets inside it.
   // The dot is placed relative to the button's own rectangle.
   if SameText(ShellSettings().DockPosition, 'Left') then
@@ -1255,29 +1254,24 @@ begin
   radius := DOT_SIZE / 2;
 
   isDark := True;
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     isDark := FtApp().DarkMode
   else
     isDark := ShellSettings().DarkMode;
 
-  cv := TFtCanvas.Create(ACanvas);
-  try
-    if isDark then
-    begin
-      if focused then
-        cv.DrawCircle(cxp, cyp, radius, 0.95, 0.95, 0.98, 1.0)
-      else
-        cv.DrawCircle(cxp, cyp, radius - 0.5, 0.55, 0.58, 0.64, 0.85);
-    end
+  if isDark then
+  begin
+    if focused then
+      ACanvas.DrawCircle(cxp, cyp, radius, 0.95, 0.95, 0.98, 1.0)
     else
-    begin
-      if focused then
-        cv.DrawCircle(cxp, cyp, radius, 0.15, 0.18, 0.23, 1.0)
-      else
-        cv.DrawCircle(cxp, cyp, radius - 0.5, 0.48, 0.52, 0.58, 0.80);
-    end;
-  finally
-    cv.Free();
+      ACanvas.DrawCircle(cxp, cyp, radius - 0.5, 0.55, 0.58, 0.64, 0.85);
+  end
+  else
+  begin
+    if focused then
+      ACanvas.DrawCircle(cxp, cyp, radius, 0.15, 0.18, 0.23, 1.0)
+    else
+      ACanvas.DrawCircle(cxp, cyp, radius - 0.5, 0.48, 0.52, 0.58, 0.80);
   end;
 end;
 
@@ -1425,7 +1419,7 @@ begin
     // The running indicator is drawn by the button's own paint overlay, not by a
     // child widget: a child at the bottom of the stack is covered by its siblings, and
     // a drawing area above them would intercept clicks meant for the icon.
-    FEntries[i].Button.SetOnPaint(@DockButtonOverlay, Pointer(PtrInt(i)));
+    FEntries[i].Button.OnPaint := @HandleEntryButtonPaint;
 
     // Fade the icons that are leaving or entering at the clipped edge, when the row is
     // scrolled. Nothing else marks the overflow, so without this the dock just looks
@@ -1850,7 +1844,7 @@ begin
   end;
 
   if Assigned(FEntries[AIndex].Button) then
-    FEntries[AIndex].Button.ContextMenuHandle := FEntries[AIndex].Menu.Handle;
+    FEntries[AIndex].Button.ContextMenu := FEntries[AIndex].Menu;
 end;
 
 procedure TShellDock.UpdateEntryMenuStates();
@@ -1904,7 +1898,7 @@ var
 begin
   inherited Tick();
 
-  if FtIsLibLoaded() then
+  if FtApp().Initialized then
     curDark := FtApp().DarkMode
   else
     curDark := ShellSettings().DarkMode;

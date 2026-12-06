@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, fpcunit, testregistry,
-  ftpas.api, ftpas.types, ftpas,
+  Floria.Toolkit,
   ShellSama.DesktopApps,
   ShellSama.Launcher;
 
@@ -18,7 +18,7 @@ type
     procedure SetUp(); override;
     procedure TearDown(); override;
   published
-    procedure TestLibFtLoaded();
+    procedure TestToolkitInitialized();
     procedure TestLauncherInitialState();
     procedure TestLauncherSearchFiltering();
     procedure TestLauncherNavigation();
@@ -34,12 +34,6 @@ implementation
 
 procedure TLauncherTest.SetUp();
 begin
-  if not FtIsLibLoaded() then
-  begin
-    if not FtLoadLib() then
-      Fail('Could not load libft.so');
-  end;
-
   try
     FtApp().Initialize();
   except
@@ -59,17 +53,11 @@ begin
   end;
 end;
 
-procedure TLauncherTest.TestLibFtLoaded();
+procedure TLauncherTest.TestToolkitInitialized();
 begin
-  AssertTrue('libft.so should be loaded', FtIsLibLoaded());
-  AssertNotNull('ft_init should be bound', Pointer(ft_init));
-  AssertNotNull('ft_window_create should be bound', Pointer(ft_window_create));
-  AssertNotNull('ft_text_input_create should be bound', Pointer(ft_text_input_create));
-  AssertNotNull('ft_button_create should be bound', Pointer(ft_button_create));
-  AssertNotNull('ft_screen_get_width should be bound', Pointer(ft_screen_get_width));
-  AssertNotNull('ft_screen_get_height should be bound', Pointer(ft_screen_get_height));
-  AssertTrue('Screen width > 0', ft_screen_get_width() > 0);
-  AssertTrue('Screen height > 0', ft_screen_get_height() > 0);
+  AssertTrue('FtApp should be initialized', FtApp().Initialized);
+  AssertTrue('Screen width > 0', FtApp().ScreenWidth > 0);
+  AssertTrue('Screen height > 0', FtApp().ScreenHeight > 0);
 end;
 
 procedure TLauncherTest.TestLauncherInitialState();
