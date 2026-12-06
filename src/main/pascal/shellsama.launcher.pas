@@ -79,7 +79,7 @@ type
   private
     FWindow          : TFtWindow;
     FBackgroundArea  : TFtDrawingArea;
-    FSearchEntry     : TFtEntry;
+    FSearchEntry     : TFtTextInput;
     FListArea        : TFtDrawingArea;
     FAppList         : TDesktopAppList;
     FCurrentResults  : TDesktopAppArray;
@@ -175,7 +175,7 @@ type
 
     property Window        : TFtWindow        read FWindow;
     property BackgroundArea: TFtDrawingArea   read FBackgroundArea;
-    property SearchEntry   : TFtEntry         read FSearchEntry;
+    property SearchEntry   : TFtTextInput         read FSearchEntry;
     property ListArea      : TFtDrawingArea   read FListArea;
     property AppList       : TDesktopAppList  read FAppList;
     property SelectedIndex : Integer          read FSelectedIndex;
@@ -323,7 +323,7 @@ begin
   FBackgroundArea.OnPaint := @HandleBackgroundPaint;
   FBackgroundArea.OnMouseDown := @HandleBackgroundMouseDown;
 
-  FSearchEntry := TFtEntry.Create(FWindow, CARD_X + SEARCH_X, CARD_Y + SEARCH_Y,
+  FSearchEntry := TFtTextInput.Create(FWindow, CARD_X + SEARCH_X, CARD_Y + SEARCH_Y,
     LAUNCHER_CARD_WIDTH - SEARCH_X * 2, SEARCH_H, '');
   FSearchEntry.Placeholder := 'Search applications';
   FSearchEntry.CornerRadius := 8.0;

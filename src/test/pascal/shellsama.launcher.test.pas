@@ -64,7 +64,7 @@ begin
   AssertTrue('libft.so should be loaded', FtIsLibLoaded());
   AssertNotNull('ft_init should be bound', Pointer(ft_init));
   AssertNotNull('ft_window_create should be bound', Pointer(ft_window_create));
-  AssertNotNull('ft_entry_create should be bound', Pointer(ft_entry_create));
+  AssertNotNull('ft_text_input_create should be bound', Pointer(ft_text_input_create));
   AssertNotNull('ft_button_create should be bound', Pointer(ft_button_create));
   AssertNotNull('ft_screen_get_width should be bound', Pointer(ft_screen_get_width));
   AssertNotNull('ft_screen_get_height should be bound', Pointer(ft_screen_get_height));

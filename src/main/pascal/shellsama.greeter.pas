@@ -32,9 +32,9 @@ type
     FTestMode           : Boolean;
 
     FSessionButton      : TFtButton;
-    FSessionMenu        : TFtPopupMenu;
+    FSessionMenu        : TFtContextMenu;
     FUserSwitchButton   : TFtButton;
-    FUserMenu           : TFtPopupMenu;
+    FUserMenu           : TFtContextMenu;
 
     procedure EnumerateUsers();
     procedure EnumerateSessions();
@@ -408,7 +408,7 @@ begin
   if FSessionMenu <> nil then
     FSessionMenu.Free();
 
-  FSessionMenu := TFtPopupMenu.Create(FWindow);
+  FSessionMenu := TFtContextMenu.Create(FWindow);
   for i := 0 to High(FSessions) do
   begin
     item := FSessionMenu.AddItem(FSessions[i].Name, @HandleSessionMenuItemClick);
@@ -436,7 +436,7 @@ begin
   if FUserMenu <> nil then
     FUserMenu.Free();
 
-  FUserMenu := TFtPopupMenu.Create(FWindow);
+  FUserMenu := TFtContextMenu.Create(FWindow);
   for i := 0 to High(FUsers) do
   begin
     item := FUserMenu.AddItem(FUsers[i].RealName + ' (' + FUsers[i].Name + ')', @HandleUserMenuItemClick);

@@ -108,7 +108,7 @@ type
     FLayout   : TPreviewLayout;
     FHover    : Integer;
     FOpen     : Boolean;
-    FTileMenu : TFtPopupMenu;
+    FTileMenu : TFtContextMenu;
 
     // Live refresh. The held pixmaps are live views of the windows, so re-compositing is
     // all that is needed to show new content; nothing has to be re-named.
@@ -655,7 +655,7 @@ begin
   // one also avoids a new menu object per right-click.
   if not Assigned(FTileMenu) then
   begin
-    FTileMenu := TFtPopupMenu.Create(FWindow);
+    FTileMenu := TFtContextMenu.Create(FWindow);
     if FTileMenu = nil then Exit;
   end
   else
@@ -677,7 +677,7 @@ begin
     FWindow.UngrabInput();
 
   // The drawing area fills the popup, so its coordinates are already window-local, and
-  // ft_popup_menu_show converts window-local to screen itself. Passing screen
+  // ft_context_menu_show converts window-local to screen itself. Passing screen
   // coordinates here would add the popup's origin a second time.
   FTileMenuShown := True;
   FTileMenu.Show(AX, AY);

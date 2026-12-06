@@ -284,7 +284,7 @@ end;
 
 procedure TDockTest.TestTileMenuOffersTheWindowActions();
 var
-  menu: TFtPopupMenu;
+  menu: TFtContextMenu;
   i: Integer;
   captions: TStringList;
   item: TFtMenuItem;
@@ -292,7 +292,7 @@ begin
   // The tile menu is the task list's menu, so a preview and a task button offer the same
   // actions. Asserting the captions rather than the count catches a missing or renamed
   // action, which is the failure a user would notice.
-  menu := TFtPopupMenu.Create(FDock.WindowWidget);
+  menu := TFtContextMenu.Create(FDock.WindowWidget);
   AssertNotNull('menu created', menu);
   captions := TStringList.Create();
   try
@@ -328,13 +328,13 @@ end;
 
 procedure TDockTest.TestTileMenuCaptionFollowsTheWindowState();
 var
-  menu: TFtPopupMenu;
+  menu: TFtContextMenu;
   item: TFtMenuItem;
 begin
   // Window 1234 does not exist, so neither minimized nor maximized applies and both
   // captions must stay in their default form. This is the negative case; the positive
   // case needs a real minimized window and is covered live.
-  menu := TFtPopupMenu.Create(FDock.WindowWidget);
+  menu := TFtContextMenu.Create(FDock.WindowWidget);
   AssertNotNull('menu created', menu);
   try
     FDock.DebugBuildTileMenu(1234, menu);
@@ -535,7 +535,7 @@ end;
 
 procedure TDockTest.TestDockEntryMenuForSingleWindowOffersWindowActions();
 var
-  menu: TFtPopupMenu;
+  menu: TFtContextMenu;
   i: Integer;
   captions: TStringList;
   item: TFtMenuItem;
@@ -615,7 +615,7 @@ end;
 
 procedure TDockTest.TestDockEntryMenuOffersNewWindowForDesktopApp();
 var
-  menu: TFtPopupMenu;
+  menu: TFtContextMenu;
   i: Integer;
   captions: TStringList;
   item: TFtMenuItem;

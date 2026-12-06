@@ -19,7 +19,7 @@ type
   private
     FWindow           : TFtWindow;
     FDrawingArea      : TFtDrawingArea;
-    FContextMenu      : TFtPopupMenu;
+    FContextMenu      : TFtContextMenu;
     FWallpaperPath    : string;
     FWallpaperBitmap  : TFtBitmap;
     FWallpaperMode    : TWallpaperMode;
@@ -55,7 +55,7 @@ type
 
     property Window: TFtWindow read FWindow;
     property DrawingArea: TFtDrawingArea read FDrawingArea;
-    property ContextMenu: TFtPopupMenu read FContextMenu;
+    property ContextMenu: TFtContextMenu read FContextMenu;
     property WallpaperPath: string read FWallpaperPath;
     property WallpaperBitmap: TFtBitmap read FWallpaperBitmap;
     property WallpaperMode: TWallpaperMode read FWallpaperMode write SetWallpaperMode;
@@ -154,7 +154,7 @@ procedure TShellDesktop.SetupContextMenu();
 var
   it: TFtMenuItem;
 begin
-  FContextMenu := TFtPopupMenu.Create(FWindow);
+  FContextMenu := TFtContextMenu.Create(FWindow);
   FContextMenu.AddItem('Desktop & Wallpaper Settings...', @HandleOpenSettingsClick);
   FContextMenu.AddItem('Change Wallpaper...', @HandleChangeWallpaperClick);
   FContextMenu.AddSeparator();

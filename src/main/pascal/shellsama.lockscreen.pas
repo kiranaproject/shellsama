@@ -30,7 +30,7 @@ type
   protected
     FWindow           : TFtWindow;
     FDrawingArea      : TFtDrawingArea;
-    FPasswordEntry    : TFtEntry;
+    FPasswordEntry    : TFtTextInput;
     FUnlockButton     : TFtButton;
     FCancelButton     : TFtButton;
     FSessionApplet    : TShellSessionApplet;
@@ -99,7 +99,7 @@ type
     property State: TShellLockScreenState read FState write SetState;
     property IsLocked: Boolean read FIsLocked;
     property StandaloneMode: Boolean read FStandaloneMode write FStandaloneMode;
-    property PasswordEntry: TFtEntry read FPasswordEntry;
+    property PasswordEntry: TFtTextInput read FPasswordEntry;
     property ErrorMessage: string read FErrorMessage write FErrorMessage;
     property CapsLockActive: Boolean read FCapsLockActive;
     property UserName: string read FUserName;
@@ -322,7 +322,7 @@ begin
   FDrawingArea.OnMouseDown := @HandleDrawingAreaMouseDown;
 
   // Masked password entry (macOS pill style)
-  FPasswordEntry := TFtEntry.Create(FWindow, 0, 0, 220, 36, '');
+  FPasswordEntry := TFtTextInput.Create(FWindow, 0, 0, 220, 36, '');
   FPasswordEntry.Placeholder := 'Enter Password';
   FPasswordEntry.IsPassword := True;
   FPasswordEntry.CornerRadius := 18.0;

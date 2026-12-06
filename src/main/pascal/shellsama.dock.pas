@@ -51,7 +51,7 @@ type
     Windows  : array of Cardinal;  // this app's windows
     IsActive : Boolean;            // one of its windows is focused
     Button   : TFtButton;
-    Menu     : TFtPopupMenu;
+    Menu     : TFtContextMenu;
     MenuNewWindow: TFtMenuItem;
     MenuPin  : TFtMenuItem;
     MenuMinimize: TFtMenuItem;
@@ -192,7 +192,7 @@ type
     procedure DebugShowPreview(const AAppKey: string);
     // Fills AMenu as a right-click on AWindow's tile would, with AWindow's current
     // state. Test use only: the real path goes through the popup's mouse handling.
-    procedure DebugBuildTileMenu(AWindow: Cardinal; AMenu: TFtPopupMenu);
+    procedure DebugBuildTileMenu(AWindow: Cardinal; AMenu: TFtContextMenu);
     function EntryFocused(AIndex: Integer): Boolean;
     function EntryPinned(AIndex: Integer): Boolean;
     function EntryWindowCountAt(AIndex: Integer): Integer;
@@ -202,7 +202,7 @@ type
     // Sets window list for a synthetic entry. Test use only.
     procedure DebugSetEntryWindows(AIndex: Integer; const AWins: array of Cardinal);
     procedure DebugSetEntryAppKey(AIndex: Integer; const AAppKey, ATitle: string);
-    function EntryMenu(AIndex: Integer): TFtPopupMenu;
+    function EntryMenu(AIndex: Integer): TFtContextMenu;
 
     property IconSize     : Integer        read FIconSize;
     property MaxDockWidth : Integer        read FMaxDockWidth;
@@ -1055,7 +1055,7 @@ begin
     Result := Length(FEntries[AIndex].Windows);
 end;
 
-function TShellDock.EntryMenu(AIndex: Integer): TFtPopupMenu;
+function TShellDock.EntryMenu(AIndex: Integer): TFtContextMenu;
 begin
   Result := nil;
   if (AIndex >= 0) and (AIndex < Length(FEntries)) then
@@ -1663,11 +1663,11 @@ end;
 
 procedure TShellDock.BuildPreviewTileMenu(AWindow: Cardinal; AParent: TFtWidget);
 var
-  menu: TFtPopupMenu;
+  menu: TFtContextMenu;
   item: TFtMenuItem;
 begin
-  if (AWindow = 0) or not (AParent is TFtPopupMenu) then Exit;
-  menu := TFtPopupMenu(AParent);
+  if (AWindow = 0) or not (AParent is TFtContextMenu) then Exit;
+  menu := TFtContextMenu(AParent);
 
   AddWindowActions(menu, AWindow);
 
@@ -1708,7 +1708,7 @@ begin
   if (AIndex < 0) or (AIndex >= Length(FEntries)) then Exit;
 
   if FEntries[AIndex].Menu = nil then
-    FEntries[AIndex].Menu := TFtPopupMenu.Create(FWindow);
+    FEntries[AIndex].Menu := TFtContextMenu.Create(FWindow);
 
   if FEntries[AIndex].Menu = nil then Exit;
 
@@ -2009,7 +2009,7 @@ begin
   Result := FPreviewLive;
 end;
 
-procedure TShellDock.DebugBuildTileMenu(AWindow: Cardinal; AMenu: TFtPopupMenu);
+procedure TShellDock.DebugBuildTileMenu(AWindow: Cardinal; AMenu: TFtContextMenu);
 begin
   BuildPreviewTileMenu(AWindow, AMenu);
 end;

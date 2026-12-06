@@ -125,7 +125,7 @@ type
   private
     FPanelWindow : TFtWindow;
     FButton      : TFtButton;
-    FMenu        : TFtPopupMenu;
+    FMenu        : TFtContextMenu;
     FIsOpen      : Boolean;
 
     procedure HandleButtonClick(Sender: TObject);
@@ -147,7 +147,7 @@ type
     function IsPopupOpen(): Boolean;
 
     property Button: TFtButton read FButton;
-    property Menu: TFtPopupMenu read FMenu;
+    property Menu: TFtContextMenu read FMenu;
   end;
 
   { TShellBatteryApplet — Interactive Battery & Power Status Applet }
@@ -1844,7 +1844,7 @@ begin
   ApplyThemeStyle();
   FButton.OnClick := @HandleButtonClick;
 
-  FMenu := TFtPopupMenu.Create(FPanelWindow);
+  FMenu := TFtContextMenu.Create(FPanelWindow);
   if not AGreeterMode then
   begin
     FMenu.AddItem('System Settings...', @HandleSettings);

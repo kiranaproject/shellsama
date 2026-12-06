@@ -36,7 +36,7 @@ type
     // because the toolkit pops a widget's own menu and offers no hook before it
     // opens: a shared menu could not tell which task was right-clicked, and
     // OnPress only fires for the left button, so it is not a usable hook either.
-    Menu       : TFtPopupMenu;
+    Menu       : TFtContextMenu;
     MenuMinimize: TFtMenuItem;
     MenuMaximize: TFtMenuItem;
     MenuClose   : TFtMenuItem;
@@ -143,9 +143,9 @@ type
     // Adds the three window actions to AMenu, each tagged with AWin so one handler shape
     // serves every window. Shared with the dock's preview tiles, which offer the same
     // actions for the same reasons.
-    procedure AddWindowActions(AMenu: TFtPopupMenu; AWin: Cardinal);
+    procedure AddWindowActions(AMenu: TFtContextMenu; AWin: Cardinal);
     // Locates one of the actions AddWindowActions added, by caption.
-    function FindWindowAction(AMenu: TFtPopupMenu; const ACaption: string): TFtMenuItem;
+    function FindWindowAction(AMenu: TFtContextMenu; const ACaption: string): TFtMenuItem;
     // Called after one of the window actions has run. A subclass that presents those
     // actions somewhere transient -- the dock's preview popup -- closes that surface
     // here. Minimizing does not change the client list, so nothing else would notice.
@@ -393,7 +393,7 @@ begin
   if Assigned(ATask.Menu) then Exit;
   if not FtIsLibLoaded() then Exit;
 
-  ATask.Menu := TFtPopupMenu.Create(FWindow);
+  ATask.Menu := TFtContextMenu.Create(FWindow);
   if ATask.Menu = nil then Exit;
 
   AddWindowActions(ATask.Menu, ATask.Window);
@@ -412,7 +412,7 @@ begin
   UpdateTaskMenuState(ATask);
 end;
 
-function TShellTaskSurface.FindWindowAction(AMenu: TFtPopupMenu;
+function TShellTaskSurface.FindWindowAction(AMenu: TFtContextMenu;
   const ACaption: string): TFtMenuItem;
 var
   i: Integer;
@@ -437,7 +437,7 @@ begin
   // Nothing to do by default: the task list stays up after an action.
 end;
 
-procedure TShellTaskSurface.AddWindowActions(AMenu: TFtPopupMenu; AWin: Cardinal);
+procedure TShellTaskSurface.AddWindowActions(AMenu: TFtContextMenu; AWin: Cardinal);
 var
   it: TFtMenuItem;
 begin
